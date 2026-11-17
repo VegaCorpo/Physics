@@ -2,12 +2,12 @@
 #include <algorithm>
 #include <cstddef>
 #include <expected>
+#include <integration/TimeStep.hpp>
 #include <types/types.hpp>
 #include <utility>
 #include "components/NewtonianState.hpp"
 #include "forces/Gravity.hpp"
-#include "integration/IIntegrator.hpp"
-#include "integration/TimeStep.hpp"
+#include "integration/Bodies.hpp"
 #include "types/World.hpp"
 #include "utils/rotation.hpp"
 
@@ -26,7 +26,7 @@ void physics::NewtonianPhysics::update(double dt)
 
     if (!integrator.has_value())
         return;
-    const std::expected<integration::SubSteps, integration::TimeStepError> subSteps =
+    const std::expected<common::integration::SubSteps, common::integration::TimeStepError> subSteps =
         _timeStepOf(integrator->get()).split(dt);
 
     if (!this->_canAdvance(subSteps))
@@ -44,7 +44,7 @@ double physics::NewtonianPhysics::stepDuration() const
     const auto integrator = this->_integrators.find(this->_worldState.integrator);
 
     if (!integrator.has_value())
-        return integration::TimeStep::DEFAULT_MAX_SUB_STEP;
+        return common::integration::TimeStep::DEFAULT_MAX_SUB_STEP;
     return _timeStepOf(integrator->get()).maxSubStep();
 }
 
@@ -80,19 +80,19 @@ common::WorldState physics::NewtonianPhysics::publish()
 }
 
 bool physics::NewtonianPhysics::_canAdvance(
-    const std::expected<integration::SubSteps, integration::TimeStepError>& subSteps) const
+    const std::expected<common::integration::SubSteps, common::integration::TimeStepError>& subSteps) const
 {
     return this->_state == common::ModuleState::RUNNING && subSteps.has_value() && !subSteps->empty();
 }
 
-physics::integration::TimeStep physics::NewtonianPhysics::_timeStepOf(const integration::IIntegrator& integrator)
+common::integration::TimeStep physics::NewtonianPhysics::_timeStepOf(const integration::IIntegrator& integrator)
 {
-    return integration::TimeStep::forForceEvaluations(integrator.forceEvaluationsPerStep())
-        .value_or(integration::TimeStep{});
+    return common::integration::TimeStep::forForceEvaluations(integrator.forceEvaluationsPerStep())
+        .value_or(common::integration::TimeStep{});
 }
 
 void physics::NewtonianPhysics::_advance(const integration::IIntegrator& integrator,
-                                         const integration::SubSteps& subSteps)
+                                         const common::integration::SubSteps& subSteps)
 {
     const integration::Bodies bodies{this->_worldState, this->_newtonianState};
 

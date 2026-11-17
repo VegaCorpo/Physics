@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <types/World.hpp>
+#include <utils/vector3.hpp>
 #include <vector>
 #include "components/gravity_cache/GravityCache.hpp"
 #include "components/NewtonianState.hpp"
@@ -16,8 +17,6 @@ namespace physics::forces {
         BruteForce,
         BarnesHut,
     };
-
-    constexpr double G = 6.67430e-20; // Gravitational constant
 
     class Gravity {
         public:
@@ -50,35 +49,17 @@ namespace physics::forces {
             static constexpr std::size_t MAX_TREE_DEPTH = 32;
             static constexpr std::size_t STACK_CAPACITY = 7 * MAX_TREE_DEPTH + 1;
 
-            struct Vec3 {
-                    double x {};
-                    double y {};
-                    double z {};
-
-                    Vec3& operator+=(const Vec3& other)
-                    {
-                        x += other.x;
-                        y += other.y;
-                        z += other.z;
-                        return *this;
-                    }
-
-                    friend Vec3 operator-(const Vec3& a, const Vec3& b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
-                    friend Vec3 operator*(const Vec3& v, double scalar) { return {v.x * scalar, v.y * scalar, v.z * scalar}; }
-                    friend Vec3 operator/(const Vec3& v, double scalar) { return {v.x / scalar, v.y / scalar, v.z / scalar}; }
-
-                    double norm2() const { return x * x + y * y + z * z; }
-            };
+            using Vector3 = common::math::Vector3;
 
             struct PointMass {
-                    double mass {};
-                    Vec3 pos {};
+                    double mass{};
+                    Vector3 pos{};
             };
 
             // Sum of mass and mass-weighted positions, before division by the total mass.
             struct Moment {
-                    double mass {};
-                    Vec3 weighted {};
+                    double mass{};
+                    Vector3 weighted{};
 
                     Moment& operator+=(const PointMass& point)
                     {
@@ -103,7 +84,7 @@ namespace physics::forces {
                         mass[index] = moment.mass;
                         if (moment.mass == 0.0)
                             return;
-                        const Vec3 center = moment.weighted / moment.mass;
+                        const Vector3 center = moment.weighted / moment.mass;
                         x[index] = center.x;
                         y[index] = center.y;
                         z[index] = center.z;
@@ -176,7 +157,7 @@ namespace physics::forces {
              * @param target The target point mass.
              * @return The force applied on the target.
              */
-            static Vec3 _gravityFrom(const PointMass& source, const PointMass& target);
+            static Vector3 _gravityFrom(const PointMass& source, const PointMass& target);
             /**
              * @brief Compute the gravitational force on a single body using the octree and mass centers.
              *
@@ -191,13 +172,13 @@ namespace physics::forces {
             /**
              * @brief Compute the force applied on the target by every other body of a leaf.
              */
-            static Vec3 _leafForce(const physics::Node& node, const NewtonianState& state,
-                                   const std::vector<std::uint32_t>& permutations, std::uint32_t body,
-                                   const PointMass& target);
+            static Vector3 _leafForce(const physics::Node& node, const NewtonianState& state,
+                                      const std::vector<std::uint32_t>& permutations, std::uint32_t body,
+                                      const PointMass& target);
             /**
              * @brief Tell whether a node is far enough to be approximated by its mass center (theta criterion).
              */
-            static bool _canApproximate(const physics::Node& node, const Vec3& center, const Vec3& target);
+            static bool _canApproximate(const physics::Node& node, const Vector3& center, const Vector3& target);
             /**
              * @brief Push the non-empty children of a node on the traversal stack.
              */

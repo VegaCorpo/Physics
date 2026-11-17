@@ -1,6 +1,6 @@
 #pragma once
 
-#include "integration/IIntegrator.hpp"
+#include "integration/Bodies.hpp"
 
 namespace physics::integration::motion {
     void kick(const Bodies& bodies, double duration);

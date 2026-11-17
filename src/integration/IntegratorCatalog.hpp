@@ -5,7 +5,7 @@
 #include <memory>
 #include <types/types.hpp>
 #include <unordered_map>
-#include "integration/IIntegrator.hpp"
+#include "integration/Bodies.hpp"
 
 namespace physics::integration {
     enum class IntegratorError {

@@ -11,20 +11,21 @@
  * outside the bodies while still removing the r -> 0 singularity.
  */
 
-#include <gtest/gtest.h>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <gtest/gtest.h>
 #include <vector>
 #include "Fixture.hpp"
 #include "forces/Gravity.hpp"
+#include "GravitationalConstant.hpp"
 
 using unit::Body;
 
 namespace {
 
     using physics::NewtonianState;
-    using physics::forces::G;
+    using unit::layout::GRAVITATIONAL_CONSTANT;
 
     constexpr double MASS = 1.0e24; // Fixture mass: {1.0f, 24}
 
@@ -64,12 +65,12 @@ namespace {
 
     double plummer(double distance, double epsilon)
     {
-        return G * MASS * distance / std::pow(distance * distance + epsilon * epsilon, 1.5);
+        return GRAVITATIONAL_CONSTANT * MASS * distance / std::pow(distance * distance + epsilon * epsilon, 1.5);
     }
 
     double newton(double distance)
     {
-        return G * MASS / (distance * distance);
+        return GRAVITATIONAL_CONSTANT * MASS / (distance * distance);
     }
 
     double relativeError(double actual, double expected)
@@ -90,8 +91,8 @@ TEST(Epsilon, NonZeroEpsilonIsKeptAsIs)
 TEST(Epsilon, ZeroEpsilonIsDerivedFromTheSmallestRadius)
 {
     // Earth, Moon, Jupiter: the Moon's radius sets the scale.
-    const NewtonianState state = stateOf(
-        {{0.0, 0.0, 0.0, 6371.0}, {3.844e5, 0.0, 0.0, 1737.4}, {7.785e8, 0.0, 0.0, 69911.0}}, 0.0);
+    const NewtonianState state =
+        stateOf({{0.0, 0.0, 0.0, 6371.0}, {3.844e5, 0.0, 0.0, 1737.4}, {7.785e8, 0.0, 0.0, 69911.0}}, 0.0);
     EXPECT_DOUBLE_EQ(state.epsilon, derived(1737.4));
 }
 
@@ -235,7 +236,8 @@ TEST(Softening, SelfInteractionAndPaddingNeverProduceNaN)
     // Every body meets itself (d = 0) and the zero-mass padding slots in the SIMD loop.
     for (std::size_t n : {1u, 2u, 7u, 8u, 9u, 15u, 16u, 17u, 33u}) {
         for (const double radiusMax : {0.0, 1.0e3}) {
-            NewtonianState state = stateOf(unit::randomCluster(n, static_cast<unsigned>(n), 1.0e6, 0.0, radiusMax), 0.0);
+            NewtonianState state =
+                stateOf(unit::randomCluster(n, static_cast<unsigned>(n), 1.0e6, 0.0, radiusMax), 0.0);
             applyDirectGravity(state);
             for (std::size_t i = 0; i < state.size(); i += 1)
                 ASSERT_TRUE(std::isfinite(state.forceX[i]) && std::isfinite(state.forceY[i]) &&

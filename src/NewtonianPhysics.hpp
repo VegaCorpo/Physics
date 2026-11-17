@@ -1,14 +1,14 @@
 #pragma once
 
 #include <expected>
+#include <integration/TimeStep.hpp>
 #include <interfaces/IPhysicsEngine.hpp>
 #include "collisions/collider.hpp"
 #include "components/NewtonianState.hpp"
 #include "forces/Gravity.hpp"
 #include "forces/GravityField.hpp"
-#include "integration/IIntegrator.hpp"
+#include "integration/Bodies.hpp"
 #include "integration/IntegratorCatalog.hpp"
-#include "integration/TimeStep.hpp"
 #include "types/types.hpp"
 #include "types/World.hpp"
 
@@ -71,10 +71,10 @@ namespace physics {
             void setGravityMode(forces::GravityMode mode) { _gravity.setMode(mode); }
 
         private:
-            [[nodiscard]] bool
-            _canAdvance(const std::expected<integration::SubSteps, integration::TimeStepError>& subSteps) const;
-            [[nodiscard]] static integration::TimeStep _timeStepOf(const integration::IIntegrator& integrator);
-            void _advance(const integration::IIntegrator& integrator, const integration::SubSteps& subSteps);
+            [[nodiscard]] bool _canAdvance(
+                const std::expected<common::integration::SubSteps, common::integration::TimeStepError>& subSteps) const;
+            [[nodiscard]] static common::integration::TimeStep _timeStepOf(const integration::IIntegrator& integrator);
+            void _advance(const integration::IIntegrator& integrator, const common::integration::SubSteps& subSteps);
             void _publishOrientations(common::WorldState& world, std::size_t count) const;
             common::SpecificDataPhysics _worldState;
             NewtonianState _newtonianState;

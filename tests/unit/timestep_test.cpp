@@ -1,15 +1,15 @@
-#include "integration/TimeStep.hpp"
 #include <array>
 #include <cstddef>
 #include <expected>
 #include <gtest/gtest.h>
 #include <limits>
+#include "TimeStepUnderTest.hpp"
 
 namespace {
 
-    using physics::integration::SubSteps;
-    using physics::integration::TimeStep;
-    using physics::integration::TimeStepError;
+    using unit::layout::SubSteps;
+    using unit::layout::TimeStep;
+    using unit::layout::TimeStepError;
 
     constexpr double MAX_SUB_STEP = TimeStep::DEFAULT_MAX_SUB_STEP;
     constexpr double SECONDS_PER_DAY = 86400.0;
