@@ -30,9 +30,9 @@ CPMDeclarePackage(TBB
 )
 
 # boost
+set(BOOST_INCLUDE_LIBRARIES iterator align CACHE INTERNAL "")
 CPMDeclarePackage(Boost
         URL https://github.com/boostorg/boost/releases/download/boost-1.89.0/boost-1.89.0-cmake.tar.gz
-        OPTIONS "BOOST_INCLUDE_LIBRARIES iterator\\;align"
         SYSTEM YES
         EXCLUDE_FROM_ALL YES
 )
