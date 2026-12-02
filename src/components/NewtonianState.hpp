@@ -2,10 +2,10 @@
 
 #include <algorithm>
 #include <boost/align/aligned_allocator.hpp>
-#include <cmath>
 #include <cstddef>
 #include <experimental/simd>
 #include <types/World.hpp>
+#include <utils/mass.hpp>
 #include <vector>
 
 namespace physics {
@@ -18,11 +18,6 @@ namespace physics {
 
     template <typename T>
     using aligned_vector = std::vector<T, boost::alignment::aligned_allocator<T, SIMD_ALIGNMENT>>;
-
-    inline double scalarMassOf(const common::components::Mass& masses)
-    {
-        return static_cast<double>(masses.mantissa) * std::pow(10.0, masses.exponent);
-    }
 
     struct NewtonianState {
             static constexpr std::size_t BLOCK = 2 * SIMD_WIDTH;
@@ -65,7 +60,7 @@ namespace physics {
                     this->posY[i] = world.positions[i].y;
                     this->posZ[i] = world.positions[i].z;
                     this->radius[i] = world.radius[i].value;
-                    this->scalarMass[i] = scalarMassOf(world.masses[i]);
+                    this->scalarMass[i] = common::mass::toKilograms(world.masses[i]);
                 }
                 this->epsilon = world.epsilon != 0.0 ? world.epsilon : this->_computeEpsilon();
             }

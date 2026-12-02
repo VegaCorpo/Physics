@@ -18,7 +18,7 @@ It receives a snapshot of the bodies, advances them under Newtonian gravity, and
 
 Core loads the library and drives the module from its own physics thread. The module works on a private copy of the world, so it runs alongside the other modules without locks.
 
-`NewtonianPhysics` implements `common::IPhysicsEngine` and only orchestrates its collaborators (`TimeStep`, `IntegratorCatalog`, `GravityField`, `Collider`). The two extension points are small interfaces: `IIntegrator` (how time advances, implemented by `Verlet` and `Pefrl`) and `IAccelerationField` (where accelerations come from, implemented by `GravityField`).
+`NewtonianPhysics` implements `common::IPhysicsEngine` and only orchestrates its collaborators (`TimeStep`, `IntegratorCatalog`, `GravityField`, `Collider`). The two extension points are small interfaces: `IIntegrator` (how time advances, implemented by `Verlet` and `Pefrl`) and `IAccelerationField` (where accelerations come from, implemented by `GravityField`). Both are the generic templates of `Common/integration`, specialised for `NewtonianState` in `src/integration/Bodies.hpp`; `TimeStep`, the gravitational constant, the mass decoding and `Vector3` also come from Common.
 
 ```mermaid
 flowchart TD

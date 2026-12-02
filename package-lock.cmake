@@ -16,7 +16,7 @@ CPMDeclarePackage(EnTT
 
 # Common
 CPMDeclarePackage(Common
-        GIT_TAG v0.4.2
+        GIT_TAG v0.4.6
         GITHUB_REPOSITORY VegaCorpo/Common
         SYSTEM YES
         EXCLUDE_FROM_ALL YES
@@ -30,6 +30,7 @@ CPMDeclarePackage(TBB
 )
 
 # boost
+set(BOOST_INCLUDE_LIBRARIES iterator align CACHE INTERNAL "")
 CPMDeclarePackage(Boost
         URL https://github.com/boostorg/boost/releases/download/boost-1.89.0/boost-1.89.0-cmake.tar.gz
         SYSTEM YES

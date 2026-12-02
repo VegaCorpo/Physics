@@ -55,6 +55,13 @@ add_executable(physics_unit_tests
     ${PHYSICS_SOURCE_DIR}/src/forces/Gravity.cpp
 )
 
+if(EXISTS "${PHYSICS_SOURCE_DIR}/src/integration/Bodies.hpp")
+    set(PHYSICS_UNIT_LAYOUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/layouts/common")
+    target_sources(physics_unit_tests PRIVATE timestep_test.cpp)
+else()
+    set(PHYSICS_UNIT_LAYOUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/layouts/legacy")
+endif()
+
 if(EXISTS "${PHYSICS_SOURCE_DIR}/src/integration/TimeStep.cpp")
     target_sources(physics_unit_tests PRIVATE
         timestep_test.cpp
@@ -79,6 +86,7 @@ target_compile_options(physics_unit_tests PRIVATE
 target_include_directories(physics_unit_tests PRIVATE
     ${PHYSICS_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${PHYSICS_UNIT_LAYOUT_DIR}
 )
 
 target_link_libraries(physics_unit_tests PRIVATE

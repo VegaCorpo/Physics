@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstddef>
-#include "integration/IIntegrator.hpp"
+#include "integration/Bodies.hpp"
 
 namespace physics::integration {
     class Verlet : public IIntegrator {

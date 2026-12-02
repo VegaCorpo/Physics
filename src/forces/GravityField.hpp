@@ -2,7 +2,7 @@
 
 #include "components/NewtonianState.hpp"
 #include "forces/Gravity.hpp"
-#include "integration/IIntegrator.hpp"
+#include "integration/Bodies.hpp"
 #include "spatial/Octree.hpp"
 
 namespace physics::forces {

@@ -78,7 +78,7 @@ per-body magnitudes when the total can be zero.
 
 The time step is chosen by the user (via the UI and Core) and handed to `update(dt)`. The module splits
 every update into the smallest number of equal sub-steps of at most 7200 s per force evaluation of the
-integrator (7200 s for Verlet, 28800 s for PEFRL, `src/integration/TimeStep`), so the accuracy does not
+integrator (7200 s for Verlet, 28800 s for PEFRL, `TimeStep` from `Common/integration`, `src/integration/TimeStep` before), so the accuracy does not
 depend on the chosen scale; `convergence_order` therefore measures the order with dt levels at or below
 7200 s, and `config/integrators/pefrl.json` runs `timestep_split_invariance` on 28800 s updates. dt = 0 is a no-op, negative and non-finite dt are rejected (state unchanged).
 
@@ -100,7 +100,7 @@ compiles the module's `Octree.cpp`, `collider.cpp` and `Gravity.cpp` directly an
 `Collider::checkCollisions()` with an O(n²) brute force applying the same rule
 (center distance ≤ r₁ + r₂); it also checks the gravitational softening length
 (epsilon), which the interface does not expose either, and, when the checkout has
-`src/integration/TimeStep.cpp`, how an update is cut into sub-steps. `./physics-qa unit` configures it under
+`src/integration/TimeStep.cpp` or takes `TimeStep` from Common (`src/integration/Bodies.hpp` present), how an update is cut into sub-steps. `layouts/legacy` and `layouts/common` give both checkouts the same names for `TimeStep` and the gravitational constant. `./physics-qa unit` configures it under
 `.work/<label>/unit-<BuildType>/`, builds it and runs it; it exits non-zero when a
 test fails. The outcome of every test is stored in `results/<label>/<BuildType>/unit.json`
 (unless `--filter` or `--no-save` is given) and shown on the report's Unit tests page. GTest comes from the system when installed, otherwise CPM fetches it
@@ -115,7 +115,7 @@ test fails. The outcome of every test is stored in `results/<label>/<BuildType>/
 | `Collider.Padding*`, `Deterministic`, `*Order*`, `*Translation*`, `Reusing*` | no phantom pairs from SIMD padding slots, deterministic, order- and origin-independent, no state leaking between frames |
 | `Octree.*` | permutation validity, leaves contain their bodies and partition them, leaf capacity, depth limit, rebuild |
 | `Epsilon.*` | softening length chosen by `NewtonianState::syncIn()`: a non-zero epsilon is kept, 0 derives `SOFTENING_RADIUS_RATIO` × smallest non-zero radius (order-independent, padding ignored, recomputed every sync), point masses fall back to `DEFAULT_EPSILON` |
-| `TimeStep.*` | how `integration::TimeStep::split()` cuts an update: one identical step up to 7200 s, the minimal number of equal sub-steps above (1 day → 12, 1 year → 4383), sub-steps never exceed the maximum and cover the frame exactly, dt = 0 needs none, negative / NaN / ±inf / overflowing durations and invalid maxima are rejected |
+| `TimeStep.*` | how `TimeStep::split()` cuts an update: one identical step up to 7200 s, the minimal number of equal sub-steps above (1 day → 12, 1 year → 4383), sub-steps never exceed the maximum and cover the frame exactly, dt = 0 needs none, negative / NaN / ±inf / overflowing durations and invalid maxima are rejected |
 | `Integrator.*` | Verlet and PEFRL driven by a fake spring field (exact solution known): measured order 2 and 4, PEFRL more accurate than Verlet at equal cost, 1 force evaluation per Verlet step (plus one refresh when the cache is stale) and 4 per PEFRL step, the cache refreshed when switching from PEFRL to Verlet, time reversibility |
 | `IntegratorCatalog.*` | each `common::IntegratorType` maps to the integrator of the right order, Verlet is the default, an unknown value is rejected |
 | `Softening.*` | `Gravity::apply()` follows the Plummer kernel with that epsilon; the derived value keeps the force within 1e-6 of Newton at contact distance and 1e-10 at orbital distances, and coincident bodies, self-interaction and padding never produce NaN |

@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <execution>
 #include <experimental/simd>
+#include <utils/mass.hpp>
+#include <utils/physicalConstants.hpp>
 #include <vector>
 #include "components/NewtonianState.hpp"
 #include "spatial/Octree.hpp"
@@ -26,7 +28,7 @@ void physics::forces::Gravity::apply(NewtonianState& state, GravityMode mode, Oc
 
 physics::components::ScalarMass physics::forces::Gravity::computeScalarMass(const common::components::Mass& mass)
 {
-    return {physics::scalarMassOf(mass)};
+    return {common::mass::toKilograms(mass)};
 }
 
 //? Private methods
@@ -83,9 +85,9 @@ void physics::forces::Gravity::_computeGravity(NewtonianState& state)
                           accumulate(j + LANES, accFx1, accFy1, accFz1);
                       }
 
-                      forceX[i] = G * stdx::reduce(accFx0 + accFx1);
-                      forceY[i] = G * stdx::reduce(accFy0 + accFy1);
-                      forceZ[i] = G * stdx::reduce(accFz0 + accFz1);
+                      forceX[i] = common::constants::GRAVITATIONAL_CONSTANT * stdx::reduce(accFx0 + accFx1);
+                      forceY[i] = common::constants::GRAVITATIONAL_CONSTANT * stdx::reduce(accFy0 + accFy1);
+                      forceZ[i] = common::constants::GRAVITATIONAL_CONSTANT * stdx::reduce(accFz0 + accFz1);
                   });
 }
 
@@ -149,12 +151,14 @@ auto physics::forces::Gravity::_bodyPoint(const NewtonianState& state, std::uint
     return {state.scalarMass[body], {state.posX[body], state.posY[body], state.posZ[body]}};
 }
 
-auto physics::forces::Gravity::_gravityFrom(const PointMass& source, const PointMass& target) -> Vec3
+auto physics::forces::Gravity::_gravityFrom(const PointMass& source, const PointMass& target) -> Vector3
 {
-    const Vec3 delta = source.pos - target.pos;
+    const Vector3 delta = source.pos - target.pos;
     const double invDistance = 1.0 /
-        std::sqrt(delta.norm2() + physics::NewtonianState::DEFAULT_EPSILON * physics::NewtonianState::DEFAULT_EPSILON);
-    const double mag = G * source.mass * invDistance * invDistance * invDistance;
+        std::sqrt(common::math::squaredNorm(delta) +
+                  physics::NewtonianState::DEFAULT_EPSILON * physics::NewtonianState::DEFAULT_EPSILON);
+    const double mag =
+        common::constants::GRAVITATIONAL_CONSTANT * source.mass * invDistance * invDistance * invDistance;
 
     return delta * mag;
 }
@@ -165,7 +169,7 @@ void physics::forces::Gravity::_computeBodyForce(NewtonianState& state, const Oc
     const auto& nodes = tree.nodes();
     const auto& permutations = tree.permutations();
     const PointMass target = _bodyPoint(state, body);
-    Vec3 force;
+    Vector3 force;
     NodeStack stack;
 
     stack.push(0);
@@ -194,9 +198,9 @@ void physics::forces::Gravity::_computeBodyForce(NewtonianState& state, const Oc
 
 auto physics::forces::Gravity::_leafForce(const physics::Node& node, const NewtonianState& state,
                                           const std::vector<std::uint32_t>& permutations, std::uint32_t body,
-                                          const PointMass& target) -> Vec3
+                                          const PointMass& target) -> Vector3
 {
-    Vec3 force;
+    Vector3 force;
     const std::uint32_t end = node.begin + node.count;
 
     for (std::uint32_t slot = node.begin; slot < end; ++slot) {
@@ -207,10 +211,10 @@ auto physics::forces::Gravity::_leafForce(const physics::Node& node, const Newto
     return force;
 }
 
-bool physics::forces::Gravity::_canApproximate(const physics::Node& node, const Vec3& center, const Vec3& target)
+bool physics::forces::Gravity::_canApproximate(const physics::Node& node, const Vector3& center, const Vector3& target)
 {
-    const double distance2 =
-        (center - target).norm2() + physics::NewtonianState::DEFAULT_EPSILON * physics::NewtonianState::DEFAULT_EPSILON;
+    const double distance2 = common::math::squaredNorm(center - target) +
+        physics::NewtonianState::DEFAULT_EPSILON * physics::NewtonianState::DEFAULT_EPSILON;
     const double size = node.halfSize * 2.0;
 
     return size * size < BARNES_HUT_THETA2 * distance2;
