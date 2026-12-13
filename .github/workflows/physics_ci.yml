@@ -16,7 +16,7 @@ jobs:
       executable: liborbital_physics.so
 
   check-version:
-    uses: VegaCorpo/Common/.github/workflows/check_version.yml@main
+    uses: VegaCorpo/Common/.github/workflows/check_version.yml@v0.5.0
 
   dispatch:
     needs: [check-compilation]
