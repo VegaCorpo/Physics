@@ -1,0 +1,22 @@
+{
+  "label": "96cd7d38651a-pefrl",
+  "commit": "96cd7d38651a68daed8bd34ffb14d17786230af7",
+  "short": "96cd7d38651a",
+  "subject": "ci: check the version bump on pull requests (#43)",
+  "commit_date": "2026-12-13T16:53:33+09:00",
+  "dirty": false,
+  "build_type": "Release",
+  "repo": "/home/Valiance/Development/EIP/OrbitalEngine/Physics",
+  "source_dir": "/home/Valiance/Development/EIP/OrbitalEngine/Physics/tests/.work/96cd7d38651a/src",
+  "lib": "/home/Valiance/Development/EIP/OrbitalEngine/Physics/tests/.work/96cd7d38651a/build-Release/liborbital_physics.so",
+  "runner": "/home/Valiance/Development/EIP/OrbitalEngine/Physics/tests/.work/96cd7d38651a/runner-Release/physics_qa_runner",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "host": "Valiance",
+  "os": "Linux 7.3.8-arch1-1",
+  "cpu": "AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics",
+  "governor": "powersave",
+  "python": "3.14.10",
+  "qa_version": "1.0.0",
+  "engine": "NewtonianPhysics",
+  "saved_at": "2026-12-14T15:40:21+00:00"
+}

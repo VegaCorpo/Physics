@@ -56,8 +56,6 @@ When the requested time scale exceeds the real-time speed, Core runs at the real
 3. Run each integrator under its own label, `<commit>-<integrator>`, so the two result sets do not
    overwrite each other in `results/<label>/<BuildType>/`.
 4. Commit the result sets with the change they measure, so `report` can chart the history.
-5. Until the Common version declaring `IPhysicsEngine::stepDuration()` is tagged and pinned, add
-   `--local-common ../../Common` to every `physics-qa` command that builds the module.
 
 ## Commands
 
@@ -110,48 +108,6 @@ an uncommitted working tree).
 ./physics-qa report --out history.html
 ```
 
-## Baseline
+## Results
 
-Measured on 2026-10-22 on top of commit `cbcdd30`, AMD Ryzen 7 PRO 8840HS (16 threads), GCC 16.2.1,
-Release, Barnes–Hut gravity. "Before" is `cbcdd30` (every integrator limited to 7200 s sub-steps),
-"after" adds the per-integrator step. The governor was `powersave`: absolute timings are pessimistic and
-noisy, ratios are reliable. Below 0.05 ms the timings are dominated by scheduling noise.
-
-### Cost: median `update_ms`
-
-| Scene | Bodies | `dt` | Verlet | PEFRL before | PEFRL after |
-|---|---:|---|---:|---:|---:|
-| `solar_systems.json` | 10 | 2 h | 0.003 | 0.008 | 0.008 |
-| `solar_systems.json` | 10 | 1 day | 0.060 | 0.105 | 0.029 |
-| `solar_systems.json` | 10 | 1 year | 11.1 | 45.2 | 11.4 |
-| `benchmark_1000.json` | 1000 | 2 h | 0.575 | 2.00 | 2.05 |
-| `benchmark_1000.json` | 1000 | 1 day | 5.80 | 23.9 | 6.20 |
-| `benchmark_1000.json` | 1000 | 1 year | 3618 | 16570 | 3742 |
-| `benchmark_10000.json` | 10000 | 2 h | 12.5 | 44.0 | 42.4 |
-| `benchmark_10000.json` | 10000 | 1 day | 164 | 729 | 171 |
-
-An update of 2 h stays a single PEFRL step of 2 h, hence the unchanged cost on that line.
-
-### Real-time speed with Core's 12 ms budget
-
-| Bodies | Verlet | PEFRL |
-|---:|---|---|
-| 10 | ≈ 67 years/s | ≈ 66 years/s |
-| 1000 | ≈ 73 days/s | ≈ 62 days/s |
-| 10000 | ≈ 5.2 days/s | ≈ 5.8 days/s, one 57 ms step per tick |
-
-With 10000 bodies a single PEFRL step exceeds the tick: the module then publishes about 17 times per
-second and the renderer's interpolation keeps the motion smooth.
-
-### Accuracy: same build
-
-| Check | What is measured | Verlet | PEFRL before | PEFRL after |
-|---|---|---:|---:|---:|
-| `kepler_eccentric` | position error, e = 0.6 orbit, 2 h updates | 2.8e-4 | 3.4e-10 | 3.4e-10 |
-| `planetary_reference` | position error against RK4, N-body, 2 h updates | 7.8e-6 | 2.4e-11 | 2.4e-11 |
-| `timestep_ui_scales` | position error over 10 years, `dt` from 1 h to 10 years | 4.4e-5 | 5.6e-12 | 1.2e-9 |
-| `timestep_satellite` | Moon position error after 20 updates of 1 year | 2.2e-1 | 4.3e-6 | 1.1e-3 |
-| `energy_bounded` | energy error growth over 10 orbits | 1.00 | 0.79 | 0.79 |
-
-For the same cost per simulated second, PEFRL with 28800 s steps remains about 200 times more accurate
-than Verlet on the Moon and keeps the energy error bounded.
+Measured results, version after version, are collected in [docs/performance.md](../docs/performance.md).
