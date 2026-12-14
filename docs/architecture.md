@@ -1,43 +1,57 @@
 # Architecture
 
+## Reading the diagrams
+
+The flowcharts use the standard flowchart symbols (ISO 5807). They read from top to bottom, have a single start and a
+single end, and every decision is a yes/no question with one labelled exit per answer.
+
+| Symbol | Meaning |
+|---|---|
+| Rounded box | Start or end |
+| Rectangle | An action |
+| Rectangle with double sides | An action detailed in its own flowchart |
+| Diamond | A yes/no question |
+| Parallelogram | Data exchanged with the Core |
+| Small black dot | Junction: paths joining before going back up a loop |
+
+The class diagram follows UML: a dotted arrow with a hollow head means *implements*, a line starting with a filled
+diamond means *owns*, and a dotted arrow means *uses*.
+
 ## The module in the engine
 
 The Core never links against the module. It loads `liborbital_physics.so` at startup, asks it for an engine through
-the `get_engine()` entry point, and from then on only talks to the `common::IPhysicsEngine` interface. The renderer
-never talks to the module either: it reads the states the Core publishes.
+the `get_engine()` entry point, and from then on only talks to the `common::IPhysicsEngine` interface.
+
+The flowchart shows what the Core's physics thread does with the module, from start to stop:
 
 ```mermaid
-flowchart LR
-    subgraph core["Core · orbital-engine"]
-        direction TB
-        loader["Module loader"]
-        thread["Physics thread"]
-        buffer["Triple buffer of world states"]
-    end
+flowchart TD
+    start(["Core starts"])
+    load["Load the plugin<br/>get_engine() creates NewtonianPhysics"]
+    init[/"init(world)<br/>bodies of the scene"/]
+    running{"Simulation<br/>still running?"}
+    tick["Wait for the next physics tick"]
+    edited{"Bodies added<br/>or removed?"}
+    resync[/"syncIn(world)<br/>edited bodies"/]
+    due{"Physics step<br/>due this tick?"}
+    update[["update(dt)"]]
+    publish[/"publish()<br/>WorldState for the renderer"/]
+    next@{ shape: f-circ }
+    shutdown["shutdown()"]
+    stop(["Core stops"])
 
-    subgraph common["Common"]
-        api["IPhysicsEngine"]
-    end
-
-    subgraph plugin["Plugin · liborbital_physics.so"]
-        direction TB
-        factory["get_engine()"]
-        engine["NewtonianPhysics"]
-    end
-
-    renderer["Renderer"]
-
-    loader -- "loads the library" --> factory
-    factory -- "creates" --> engine
-    engine -. "implements" .-> api
-    thread -- "init · update · publish" --> api
-    thread -- "published state" --> buffer
-    buffer -- "latest state" --> renderer
-
-    style core fill:#eef4ff,stroke:#3b6fd8
-    style common fill:#f3ecfb,stroke:#8250c8
-    style plugin fill:#eafaf3,stroke:#1a9a7c
+    start --> load --> init --> running
+    running -- Yes --> tick --> edited
+    edited -- Yes --> resync --> due
+    edited -- No --> due
+    due -- Yes --> update --> publish --> next
+    due -- No --> next
+    next --> running
+    running -- No --> shutdown --> stop
 ```
+
+The Core stores each published `WorldState` in a triple buffer. The renderer reads the latest one from its own
+thread: it never talks to the module.
 
 ## Classes and interfaces
 
@@ -48,27 +62,25 @@ accelerations come from.
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
     class IPhysicsEngine {
         <<interface>>
         init(world)
         update(dt)
-        stepDuration()
         syncIn(world)
         publish() WorldState
     }
     class IIntegrator {
         <<interface>>
         step(bodies, field, duration)
-        forceEvaluationsPerStep()
     }
     class IAccelerationField {
         <<interface>>
         compute(state)
     }
-
     class NewtonianPhysics
+    class NewtonianState
     class IntegratorCatalog {
         find(integratorType)
     }
@@ -79,18 +91,18 @@ classDiagram
     class Collider {
         checkCollisions(state, octree)
     }
-    class NewtonianState
 
-    IPhysicsEngine <|.. NewtonianPhysics
-    NewtonianPhysics *-- IntegratorCatalog
-    NewtonianPhysics *-- GravityField
-    NewtonianPhysics *-- Collider
-    NewtonianPhysics *-- NewtonianState
-    IntegratorCatalog o-- IIntegrator
-    IIntegrator <|.. Verlet
-    IIntegrator <|.. Pefrl
-    IAccelerationField <|.. GravityField
-    GravityField *-- Octree
+    IPhysicsEngine <|.. NewtonianPhysics : implements
+    NewtonianPhysics *-- NewtonianState : owns
+    NewtonianPhysics *-- IntegratorCatalog : owns
+    NewtonianPhysics *-- GravityField : owns
+    NewtonianPhysics *-- Collider : owns
+    IntegratorCatalog *-- IIntegrator : owns one per type
+    IIntegrator <|.. Verlet : implements
+    IIntegrator <|.. Pefrl : implements
+    IIntegrator ..> IAccelerationField : uses
+    IAccelerationField <|.. GravityField : implements
+    GravityField *-- Octree : owns
     Collider ..> Octree : reuses
 ```
 
@@ -98,35 +110,61 @@ The three interfaces come from Common. `TimeStep`, also from Common, cuts each u
 
 ## One update, step by step
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Core
-    participant Engine as NewtonianPhysics
-    participant Catalog as IntegratorCatalog
-    participant Integrator as Verlet or Pefrl
-    participant Field as GravityField
-    participant Collider
+`update(dt)` advances the simulation by `dt` seconds of simulated time, with the integrator the scene asks for.
+`TimeStep` cuts this duration into equal steps, short enough for that integrator to stay accurate.
 
-    Core->>Engine: update(dt)
-    Engine->>Catalog: find(scene integrator)
-    Catalog-->>Engine: integrator
-    Engine->>Engine: cut dt into steps
-    Engine->>Engine: load the bodies into NewtonianState
-    loop every step
-        Engine->>Integrator: step(bodies, field, duration)
-        Integrator->>Field: compute(state)
-        Field-->>Integrator: accelerations
-    end
-    Engine->>Engine: rotate the bodies
-    Engine->>Collider: checkCollisions(state, octree)
-    Engine->>Engine: save positions in its copy of the world
-    Core->>Engine: publish()
-    Engine-->>Core: WorldState
+```mermaid
+flowchart TD
+    start(["update(dt)"])
+    find["Look up the scene's integrator<br/>(IntegratorCatalog)"]
+    known{"Integrator<br/>known?"}
+    split["Cut dt into equal steps<br/>(TimeStep)"]
+    valid{"Module running<br/>and dt valid?"}
+    load["Load the bodies<br/>into NewtonianState"]
+    left{"Step left?"}
+    step[["Advance one step<br/>(Verlet or Pefrl)"]]
+    rotate["Rotate the bodies"]
+    collide["Detect overlapping bodies<br/>(Collider)"]
+    save["Write the bodies back"]
+    stop(["End"])
+
+    start --> find --> known
+    known -- No --> stop
+    known -- Yes --> split --> valid
+    valid -- No --> stop
+    valid -- Yes --> load --> left
+    left -- Yes --> step --> left
+    left -- No --> rotate --> collide --> save --> stop
 ```
 
-The update stops before step 5 when the module is paused, when `dt` is negative or not a number, or when the
-scene asks for an unknown integrator.
+`dt` is valid when it is a finite, strictly positive number that needs at most ten million steps. The module is not
+running between `physicsPause()` and `physicsResume()`.
+
+### One Verlet step
+
+Each time an integrator needs accelerations, it calls `GravityField::compute`, which rebuilds the octree and then
+computes gravity with Barnes-Hut. Verlet does it once per step; PEFRL follows the same idea with four kicks and five
+drifts, so it computes accelerations four times per step. The collider then reuses the last octree.
+
+```mermaid
+flowchart TD
+    start(["Verlet::step"])
+    stale{"Accelerations<br/>out of date?"}
+    refresh["Compute accelerations<br/>(GravityField)"]
+    firstKick["Half kick:<br/>update the velocities"]
+    drift["Drift:<br/>move the bodies"]
+    compute["Compute accelerations<br/>(GravityField)"]
+    secondKick["Half kick:<br/>update the velocities"]
+    stop(["Return"])
+
+    start --> stale
+    stale -- Yes --> refresh --> firstKick
+    stale -- No --> firstKick
+    firstKick --> drift --> compute --> secondKick --> stop
+```
+
+Accelerations are out of date on the first step, after bodies were added or removed, and after a PEFRL step, which
+does not leave them matching the final positions.
 
 ## Data exchanged with the Core
 
