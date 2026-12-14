@@ -46,7 +46,7 @@ From the OrbitalEngine repository, `just release` builds every module and copies
 
 | Page | What you will find |
 |---|---|
-| [How it works](docs/how-it-works.md) | Gravity, integrators and time steps in plain words, units and limits |
+| [Using the module](docs/usage.md) | Loading it, scene settings, what an update does, units and limits |
 | [Architecture](docs/architecture.md) | The classes, who owns what, and how data flows to and from the Core |
 | [Extending the module](docs/extending.md) | Adding an integrator or a force without touching the existing code |
 | [Testing](docs/testing.md) | Unit tests and the physics-qa validation tool |

@@ -1,145 +1,161 @@
 # Architecture
 
-## Overview
+## The module in the engine
 
-`NewtonianPhysics` implements `common::IPhysicsEngine` and only orchestrates its collaborators:
-
-| Collaborator | Role |
-|---|---|
-| `IntegratorCatalog` | Finds the integrator the scene asks for (`Verlet` or `Pefrl`) |
-| `GravityField` | Builds the octree and computes gravity |
-| `Collider` | Finds overlapping bodies with the octree of the last gravity computation |
-| `common::integration::TimeStep` | Cuts each update into equal steps |
-
-The two extension points are the generic interfaces of `Common/integration`, specialised for this module in
-`src/integration/Bodies.hpp`:
-
-- `IIntegrator`: how time advances, implemented by `Verlet` and `Pefrl`;
-- `IAccelerationField`: where accelerations come from, implemented by `GravityField`.
-
-The time step, the gravitational constant, the mass decoding and `Vector3` also come from Common.
-
-## Module lifecycle
-
-The Core loads the library and drives the module from its own physics thread. The module works on a private copy of
-the world, so it runs alongside the other modules without locks.
+The Core never links against the module. It loads `liborbital_physics.so` at startup, asks it for an engine through
+the `get_engine()` entry point, and from then on only talks to the `common::IPhysicsEngine` interface. The renderer
+never talks to the module either: it reads the states the Core publishes.
 
 ```mermaid
-flowchart TD
-    Start(["Core loads the plugin"]) --> Create["Create the engine<br>get_engine()"]
-    Create --> Init[/"Receive the initial world<br>init(world)"/]
-    Init --> Copy["Store a private copy of the world"]
-    Copy --> Running{"Simulation running?"}
-    Running -->|Yes| Update[["Update one frame<br>update(dt)"]]
-    Update --> Publish[/"Return the new world state<br>publish()"/]
-    Publish --> Running
-    Running -->|No| Shutdown["Shut down<br>shutdown()"]
-    Shutdown --> End(["End of simulation"])
+flowchart LR
+    subgraph core["Core · orbital-engine"]
+        direction TB
+        loader["Module loader"]
+        thread["Physics thread"]
+        buffer["Triple buffer of world states"]
+    end
 
-    classDef startNode fill:#d4edda,stroke:#2e8b57,stroke-width:2px,color:#000
-    classDef endNode fill:#f8d7da,stroke:#c0392b,stroke-width:2px,color:#000
-    classDef process fill:#dbe9ff,stroke:#3b6fd8,stroke-width:1.5px,color:#000
-    classDef io fill:#e8dcf5,stroke:#8250c8,stroke-width:1.5px,color:#000
-    classDef decision fill:#fff2b3,stroke:#d9a400,stroke-width:1.5px,color:#000
-    classDef sub fill:#d5f5ee,stroke:#1a9a7c,stroke-width:1.5px,color:#000
-    class Start startNode
-    class End endNode
-    class Create,Copy,Shutdown process
-    class Init,Publish io
-    class Running decision
-    class Update sub
+    subgraph common["Common"]
+        api["IPhysicsEngine"]
+    end
+
+    subgraph plugin["Plugin · liborbital_physics.so"]
+        direction TB
+        factory["get_engine()"]
+        engine["NewtonianPhysics"]
+    end
+
+    renderer["Renderer"]
+
+    loader -- "loads the library" --> factory
+    factory -- "creates" --> engine
+    engine -. "implements" .-> api
+    thread -- "init · update · publish" --> api
+    thread -- "published state" --> buffer
+    buffer -- "latest state" --> renderer
+
+    style core fill:#eef4ff,stroke:#3b6fd8
+    style common fill:#f3ecfb,stroke:#8250c8
+    style plugin fill:#eafaf3,stroke:#1a9a7c
 ```
 
-When bodies are added to or removed from the scene, the Core reads the latest state with `publish()`, applies the
-change, and sends the new world with `syncIn(world)`.
+## Classes and interfaces
 
-## Frame update
+`NewtonianPhysics` is the only class the Core sees. It owns every collaborator and only orchestrates them. The two
+extension points are interfaces from `Common/integration`, specialised for this module in
+`src/integration/Bodies.hpp`: an **integrator** decides how time advances, an **acceleration field** decides where
+accelerations come from.
 
 ```mermaid
-flowchart TD
-    Start(["update(dt)"]) --> Find["Look up the scene's integrator"]
-    Find --> Split["Cut dt into equal steps"]
-    Split --> Ready{"Running, dt valid<br>and integrator found?"}
-    Ready -->|No| End(["Return"])
-    Ready -->|Yes| Load["Copy the bodies into the SIMD-friendly state"]
-    Load --> Loop{{"For each step"}}
-    Loop -->|next| Step[["Integrate one step<br>Verlet or PEFRL"]]
-    Step --> Loop
-    Loop -->|done| Rotate["Rotate the bodies around their axis"]
-    Rotate --> Contacts["Find overlapping bodies<br>in each octree leaf"]
-    Contacts --> Save["Copy positions back"]
-    Save --> End
+classDiagram
+    direction LR
 
-    classDef startNode fill:#d4edda,stroke:#2e8b57,stroke-width:2px,color:#000
-    classDef endNode fill:#f8d7da,stroke:#c0392b,stroke-width:2px,color:#000
-    classDef process fill:#dbe9ff,stroke:#3b6fd8,stroke-width:1.5px,color:#000
-    classDef decision fill:#fff2b3,stroke:#d9a400,stroke-width:1.5px,color:#000
-    classDef loop fill:#ffe3c7,stroke:#e07b00,stroke-width:1.5px,color:#000
-    classDef sub fill:#d5f5ee,stroke:#1a9a7c,stroke-width:1.5px,color:#000
-    class Start startNode
-    class End endNode
-    class Find,Split,Load,Rotate,Contacts,Save process
-    class Ready decision
-    class Loop loop
-    class Step sub
+    class IPhysicsEngine {
+        <<interface>>
+        init(world)
+        update(dt)
+        stepDuration()
+        syncIn(world)
+        publish() WorldState
+    }
+    class IIntegrator {
+        <<interface>>
+        step(bodies, field, duration)
+        forceEvaluationsPerStep()
+    }
+    class IAccelerationField {
+        <<interface>>
+        compute(state)
+    }
+
+    class NewtonianPhysics
+    class IntegratorCatalog {
+        find(integratorType)
+    }
+    class Verlet
+    class Pefrl
+    class GravityField
+    class Octree
+    class Collider {
+        checkCollisions(state, octree)
+    }
+    class NewtonianState
+
+    IPhysicsEngine <|.. NewtonianPhysics
+    NewtonianPhysics *-- IntegratorCatalog
+    NewtonianPhysics *-- GravityField
+    NewtonianPhysics *-- Collider
+    NewtonianPhysics *-- NewtonianState
+    IntegratorCatalog o-- IIntegrator
+    IIntegrator <|.. Verlet
+    IIntegrator <|.. Pefrl
+    IAccelerationField <|.. GravityField
+    GravityField *-- Octree
+    Collider ..> Octree : reuses
 ```
 
-## Gravity with Barnes–Hut
+The three interfaces come from Common. `TimeStep`, also from Common, cuts each update into steps.
 
-The octree is rebuilt at every gravity computation and reused by the contact detection.
+## One update, step by step
 
 ```mermaid
-flowchart TD
-    Start(["Barnes–Hut gravity"]) --> Mass["Compute the mass and center<br>of mass of every node"]
-    Mass --> Bodies{{"For each body, in parallel"}}
-    Bodies -->|done| End(["Return"])
-    Bodies -->|next| Reset["Set acceleration to zero, push the root"]
-    Reset --> Empty{"Stack empty?"}
-    Empty -->|Yes| Store["Store the acceleration of the body"]
-    Store --> Bodies
-    Empty -->|No| Pop["Pop a node"]
-    Pop --> Leaf{"Leaf?"}
-    Leaf -->|Yes| Direct["Add every other body of the leaf"]
-    Direct --> Join((" "))
-    Leaf -->|No| Far{"Body outside the node,<br>node small and far enough?"}
-    Far -->|Yes| Approx["Add the node's center of mass"]
-    Approx --> Join
-    Far -->|No| Push["Push the non-empty children"]
-    Push --> Join
-    Join --> Empty
+sequenceDiagram
+    autonumber
+    participant Core
+    participant Engine as NewtonianPhysics
+    participant Catalog as IntegratorCatalog
+    participant Integrator as Verlet or Pefrl
+    participant Field as GravityField
+    participant Collider
 
-    classDef startNode fill:#d4edda,stroke:#2e8b57,stroke-width:2px,color:#000
-    classDef endNode fill:#f8d7da,stroke:#c0392b,stroke-width:2px,color:#000
-    classDef process fill:#dbe9ff,stroke:#3b6fd8,stroke-width:1.5px,color:#000
-    classDef decision fill:#fff2b3,stroke:#d9a400,stroke-width:1.5px,color:#000
-    classDef loop fill:#ffe3c7,stroke:#e07b00,stroke-width:1.5px,color:#000
-    classDef connector fill:#e0e0e0,stroke:#666666,stroke-width:1.5px,color:#000
-    class Start startNode
-    class End endNode
-    class Mass,Reset,Store,Pop,Direct,Approx,Push process
-    class Empty,Leaf,Far decision
-    class Bodies loop
-    class Join connector
+    Core->>Engine: update(dt)
+    Engine->>Catalog: find(scene integrator)
+    Catalog-->>Engine: integrator
+    Engine->>Engine: cut dt into steps
+    Engine->>Engine: load the bodies into NewtonianState
+    loop every step
+        Engine->>Integrator: step(bodies, field, duration)
+        Integrator->>Field: compute(state)
+        Field-->>Integrator: accelerations
+    end
+    Engine->>Engine: rotate the bodies
+    Engine->>Collider: checkCollisions(state, octree)
+    Engine->>Engine: save positions in its copy of the world
+    Core->>Engine: publish()
+    Engine-->>Core: WorldState
 ```
 
-## Data layout
+The update stops before step 5 when the module is paused, when `dt` is negative or not a number, or when the
+scene asks for an unknown integrator.
 
-Common's types are used at the module boundary only. Inside, `NewtonianState` stores positions, masses, radii and
-accelerations as one aligned array per axis, padded with zero-mass bodies to a whole number of SIMD blocks. The
-force code can then process several bodies per instruction without a special case for the last ones.
+## Data exchanged with the Core
+
+The module works on its own copy of the world, so it runs on the Core's physics thread without locking anything
+shared with other modules.
+
+| When | Type | What the module uses |
+|---|---|---|
+| `init(world)`, `syncIn(world)` | `common::SpecificDataPhysics` | Entity ids, masses, positions, velocities, radii, orientations, angular velocities, `epsilon`, `integrator` |
+| `publish()` | `common::WorldState` | Entity ids, positions, velocities, accelerations, orientations |
+
+The Core calls `syncIn(world)` only when bodies are added or removed, after reading the latest state with
+`publish()`.
+
+Inside, `NewtonianState` keeps positions, masses, radii and accelerations as one aligned array per axis, padded to a
+whole number of SIMD blocks, so that the hot loops can be vectorized.
 
 ## Source layout
 
 | Path | Responsibility |
 |---|---|
 | `PhysicsAPI.cpp` | Plugin entry points: creates the engine, reports the module name and version |
-| `NewtonianPhysics` | Lifecycle, time steps and orchestration of one frame |
+| `NewtonianPhysics` | Lifecycle, time steps and orchestration of one update |
 | `components/NewtonianState` | The SIMD-friendly copy of the bodies, and the copy to and from the Core's data |
 | `forces/GravityField` | The acceleration field: builds the octree, then computes gravity |
-| `forces/Gravity` | Barnes–Hut and exact gravity kernels |
+| `forces/Gravity` | Gravity kernels |
 | `spatial/Octree` | The octree shared by gravity and contact detection |
 | `integration/Bodies` | Module aliases of the Common interfaces |
 | `integration/IntegratorCatalog` | The available integrators, looked up by `common::IntegratorType` |
 | `integration/Verlet`, `integration/Pefrl` | The two integrators |
-| `integration/Motion` | The kick and drift moves shared by the integrators |
-| `collisions/Collider` | Overlap detection between bodies of the same octree leaf |
+| `integration/Motion` | Velocity and position updates shared by the integrators |
+| `collisions/Collider` | Detection of overlapping bodies |
