@@ -51,5 +51,6 @@ From the OrbitalEngine repository, `just release` builds every module and copies
 | [Extending the module](docs/extending.md) | Adding an integrator or a force without touching the existing code |
 | [Testing](docs/testing.md) | Unit tests and the physics-qa validation tool |
 | [Performance](docs/performance.md) | Measured speed, version after version |
+| [Accuracy](docs/accuracy.md) | Measured errors against exact orbits, and the known gaps |
 | [History](docs/history.md) | How the module evolved, step by step |
 | [Changelog](CHANGELOG.md) | Changes of every version |

@@ -11,7 +11,7 @@ The module reads these settings from the `common::SpecificDataPhysics` the Core 
 
 | Setting | Effect |
 |---|---|
-| `integrator` | `PEFRL` (default) or `VERLET`. PEFRL is much more accurate for the same cost per simulated second; Verlet has the cheapest single step. |
+| `integrator` | `PEFRL` (default) or `VERLET`. PEFRL is much more accurate for the same cost per simulated second (see [Accuracy](accuracy.md)); Verlet has the cheapest single step. |
 | `epsilon` | Smallest distance the gravity computation allows between two bodies, so that bodies passing very close do not receive huge kicks. When it is `0`, the module derives one from the size of the smallest body. |
 | `radius` of each body | Used for contact detection only. |
 

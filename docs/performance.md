@@ -123,15 +123,7 @@ How long one update takes today, and how much simulated time one second of compu
 | 100,000 bodies | 1 day | 2.94 s | 3.21 s | about 8 hours |
 
 The two integrators cost about the same per simulated day: PEFRL computes gravity 4 times per step, but takes steps 4
-times longer. It is far more accurate for that price:
-
-| Check | What is measured (relative error, lower is better) | Verlet | PEFRL |
-|---|---|---:|---:|
-| `kepler_eccentric` | position on an elongated orbit, after one year | 2.8e-4 | 3.4e-10 |
-| `planetary_reference` | positions of a 12-body system against a high-precision reference | 7.8e-6 | 2.4e-11 |
-| `timestep_ui_scales` | position over 10 years, with updates from 1 hour to 10 years | 4.4e-5 | 1.2e-9 |
-| `timestep_satellite` | position of the Moon after 20 updates of 1 year, compared with its orbit radius | 22 % | 0.11 % |
-| `energy_bounded` | growth of the energy error over 10 orbits (1 means it does not grow) | 1.00 | 0.79 |
+times longer. How accurate each of them is, for that price, is in [Accuracy](accuracy.md).
 
 ## How these numbers are measured
 
@@ -150,7 +142,7 @@ times longer. It is far more accurate for that price:
 - **Reading them**: absolute times depend on the machine; ratios between versions measured together are reliable.
 
 The raw results are stored in `tests/results/milestones/` (one file per milestone) and
-`tests/results/faa9f8eb8947-verlet` and `-pefrl` (today's version, with its accuracy checks).
+`tests/results/faa9f8eb8947-verlet` and `-pefrl` (today's version).
 
 ## Measuring again
 

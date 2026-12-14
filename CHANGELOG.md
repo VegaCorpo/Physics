@@ -12,7 +12,7 @@ before the first numbered version is told in the [history](docs/history.md).
 
 ### Added
 
-- Documentation in `docs/`: usage, architecture, extension guide, testing, performance and history.
+- Documentation in `docs/`: usage, architecture, extension guide, testing, performance, accuracy and history.
 
 ### Changed
 

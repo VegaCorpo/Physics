@@ -24,7 +24,8 @@ cd tests
 ```
 
 See the [physics-qa guide](../tests/README.md) for every command and check, and the
-[measurement protocol](../tests/PERFORMANCE.md) before comparing speeds.
+[measurement protocol](../tests/PERFORMANCE.md) before comparing speeds. The measured errors of the current version,
+and the checks it is known to fail, are in [Accuracy](accuracy.md).
 
 ## Unit tests
 
