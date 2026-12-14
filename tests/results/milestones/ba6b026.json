@@ -1,0 +1,136 @@
+{
+  "ref": "ba6b026",
+  "api": "engine",
+  "title": "Collisions and rotation",
+  "change": "Every step now also builds an octree to detect collisions and advances the spin of every body.",
+  "commit": "ba6b02615e084a4e148a0b28a50b15d928097bdf",
+  "subject": "feat: get softening epsilon through core (#34)",
+  "commit_date": "2026-10-05T09:36:18+02:00",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "machine": {
+    "host": "Valiance",
+    "os": "Linux 7.3.8-arch1-1",
+    "cpu": "AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics",
+    "governor": "powersave",
+    "python": "3.14.10",
+    "threads": 16
+  },
+  "measured_at": "2026-12-14T16:47:40+00:00",
+  "plan": {
+    "dt": 7200.0,
+    "seed": 42,
+    "body_counts": [
+      1000,
+      2000,
+      5000,
+      10000,
+      20000,
+      50000,
+      100000
+    ],
+    "frames": {
+      "1000": 30,
+      "2000": 30,
+      "5000": 20,
+      "10000": 10,
+      "20000": 6,
+      "50000": 4,
+      "100000": 3
+    },
+    "warmup": 2,
+    "repeats": 3
+  },
+  "results": [
+    {
+      "bodies": 1000,
+      "update_ms": {
+        "median": 0.21018799999999999,
+        "mean": 0.2113211111111111,
+        "min": 0.18179,
+        "max": 0.303618,
+        "p95": 0.221825,
+        "stdev": 0.014391044980546018,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 2000,
+      "update_ms": {
+        "median": 0.749843,
+        "mean": 0.7725668888888889,
+        "min": 0.672328,
+        "max": 1.697055,
+        "p95": 0.847125,
+        "stdev": 0.10868618227564313,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 5000,
+      "update_ms": {
+        "median": 3.4361984999999997,
+        "mean": 3.4455990499999998,
+        "min": 3.370616,
+        "max": 3.724358,
+        "p95": 3.497694,
+        "stdev": 0.05483106739383704,
+        "samples": 60
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 10000,
+      "update_ms": {
+        "median": 12.331005000000001,
+        "mean": 12.365773233333334,
+        "min": 12.182402,
+        "max": 13.539812,
+        "p95": 12.690142,
+        "stdev": 0.23457722317177096,
+        "samples": 30
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 20000,
+      "update_ms": {
+        "median": 49.0724095,
+        "mean": 49.181458722222224,
+        "min": 47.453521,
+        "max": 52.036767,
+        "p95": 51.810162,
+        "stdev": 1.5444105973510764,
+        "samples": 18
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 50000,
+      "update_ms": {
+        "median": 314.4971615,
+        "mean": 310.9481338333333,
+        "min": 300.713096,
+        "max": 321.28446,
+        "p95": 319.575109,
+        "stdev": 7.935985176390886,
+        "samples": 12
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 100000,
+      "update_ms": {
+        "median": 1320.025744,
+        "mean": 1319.8482071111112,
+        "min": 1316.868132,
+        "max": 1322.748545,
+        "p95": 1322.748545,
+        "stdev": 1.777516661060947,
+        "samples": 9
+      },
+      "non_finite": 0
+    }
+  ]
+}

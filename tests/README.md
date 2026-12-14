@@ -23,6 +23,7 @@ cd Physics/tests
 ./physics-qa list                      # stored result sets
 ./physics-qa report --out report.html  # every stored result, chronological
 ./physics-qa compare 6fbfca1 a54a3ef   # exactly two result sets, exit 2 on a benchmark regression
+./physics-qa milestones --chart ../docs/images/speed-history.svg   # speed history since March 2026
 ./physics-qa clean                     # remove worktrees and builds under .work/
 ```
 
@@ -129,8 +130,8 @@ reported on it. `--expect-some` exits 1 when no scene has any contact.
 
 ## Benchmarks
 
-`config/benchmark.json` sets the body counts (10, 100, 1000, 10000, 50000 by
-default), the number of warm-up and timed frames, repeats and the regression
+`config/benchmark.json` sets the body counts (1000, 10000, 50000, 100000 by
+default: smaller scenes take a few microseconds per update, below the timing noise), the number of warm-up and timed frames, repeats and the regression
 threshold. Every repeat uses a fresh engine. The runner times `update()` alone and
 the whole frame contract separately; the report uses the median of `update()`.
 Deltas below `min_ms_for_verdict` are shown but never judged.
@@ -139,8 +140,8 @@ For stable numbers, run on an idle machine with the `performance` CPU governor;
 the report shows a warning otherwise. The benchmark runs with all hardware
 threads, as the module's TBB parallel loops expect.
 
-[PERFORMANCE.md](PERFORMANCE.md) explains how to compare integrators, time steps and scene sizes, and
-records the current baseline.
+[PERFORMANCE.md](PERFORMANCE.md) explains how to compare integrators, time steps and scene sizes, and how
+`physics-qa milestones` measures the speed history again, March 2026 versions included.
 
 ## Layout
 
@@ -150,12 +151,15 @@ tests/
   CMakeLists.txt        standalone runner project (PHYSICS_SOURCE_DIR selects the Common version)
   runner/               C++: Plugin.hpp (dlopen), Scene.hpp, Schedule.hpp (dt per update), Integrator.hpp, Invariants.hpp,
                         Reference.hpp, main.cpp
+  legacy/               C++ runner for the C API of the March 2026 versions (physicsInit, physicsUpdate), used by
+                        `milestones`
   unit/                 C++ GoogleTest project compiling the module's Octree + Collider + Gravity (white-box)
   qa/                   Python: build.py, checks.py, timestep.py (time step checks), suite.py (check registry and
                         runner loop), bench.py, scenes.py, kepler.py, report.py, svg.py, cli.py,
-                        unit.py (tests/unit driver), overlaps.py (scene contact diagnostics)
-  config/               thresholds.json, benchmark.json, integrators/pefrl.json
-  results/              committed JSON results per commit and build type
+                        unit.py (tests/unit driver), overlaps.py (scene contact diagnostics),
+                        milestones.py, milestone_build.py, milestone_report.py (speed history, table and chart)
+  config/               thresholds.json, benchmark.json, integrators/pefrl.json, milestones.json
+  results/              committed JSON results per commit and build type; milestones/ holds the speed history
   .work/                worktrees, builds, generated scenes, raw runner output (ignored)
 ```
 

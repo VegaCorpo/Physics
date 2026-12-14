@@ -9,7 +9,7 @@ from . import scenes
 from .runner import Runner
 
 
-def _stats(values: list[float]) -> dict:
+def stats(values: list[float]) -> dict:
     ordered = sorted(values)
     n = len(ordered)
     if n == 0:
@@ -26,6 +26,13 @@ def _stats(values: list[float]) -> dict:
     }
 
 
+def cluster_scene(scene_dir: Path, bodies: int, seed: int) -> Path:
+    scene = scene_dir / f"cluster_{bodies}_seed{seed}.json"
+    if not scene.exists():
+        scenes.write_scene(scene, scenes.cluster(bodies, seed))
+    return scene
+
+
 def run(runner: Runner, cfg: dict, scene_dir: Path, only: list[int] | None = None) -> dict:
     dt = float(cfg["dt"])
     results = []
@@ -33,9 +40,7 @@ def run(runner: Runner, cfg: dict, scene_dir: Path, only: list[int] | None = Non
         if only and n not in only:
             continue
         frames = int(cfg.get("frames_override", {}).get(str(n), cfg["frames"]))
-        scene = scene_dir / f"cluster_{n}_seed{cfg['seed']}.json"
-        if not scene.exists():
-            scenes.write_scene(scene, scenes.cluster(n, cfg["seed"]))
+        scene = cluster_scene(scene_dir, n, cfg["seed"])
         print(f"[bench] {n:>6} bodies: {cfg['repeats']} x ({cfg['warmup']} warmup + {frames} frames)", flush=True)
         raw = runner.bench(scene, dt, frames, cfg["warmup"], cfg["repeats"], tag=f"bench-{n}")
         update = [v for rep in raw["repeats"] for v in rep["update_ms"]]
@@ -47,9 +52,9 @@ def run(runner: Runner, cfg: dict, scene_dir: Path, only: list[int] | None = Non
             "frames": frames,
             "warmup": cfg["warmup"],
             "repeats": cfg["repeats"],
-            "update_ms": _stats(update),
-            "frame_ms": _stats(frame),
-            "init_ms": _stats(init),
+            "update_ms": stats(update),
+            "frame_ms": stats(frame),
+            "init_ms": stats(init),
             "per_repeat_median_update_ms": [statistics.median(rep["update_ms"]) for rep in raw["repeats"]],
             "non_finite": non_finite,
         }

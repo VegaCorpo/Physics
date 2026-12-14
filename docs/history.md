@@ -17,15 +17,16 @@ corrected shortly after (#14).
 
 The code moves to C++23 (#18), uses oneTBB to spread the work over every core (#19), and is rewritten so that the
 processor handles several bodies per instruction (#20). Memory is then laid out to make this vectorization
-efficient (#21); since then, the module requires a processor with AVX2.
+efficient (#21); since then, the module requires a processor with AVX2. One step with 1,000 bodies goes from 9 ms
+to 0.3 ms: the largest speed gain in the module's history (see [Performance](performance.md)).
 
 The rewrite also fixes Verlet, which was integrating with the accelerations of the previous step (#20).
 
 ## August 2026: a module built around its own data
 
 The module becomes a single class behind the engine interface (#23). It stops storing bodies in the EnTT registry
-and keeps them in its own arrays, one per axis, designed for vectorized code (#24). The integrator is rewritten
-around this new state (#25).
+and keeps them in its own arrays, one per axis, designed for vectorized code (#24), which makes every step about
+2.4 times faster. The integrator is rewritten around this new state (#25).
 
 ## September 2026: octree, test tool and buffering
 
@@ -43,7 +44,8 @@ the physics and the renderer (#28).
 - Overlapping bodies are detected with the octree (#31), and bodies rotate around their own axis (#32).
 - The softening length can be set by the scene through the Core (#34).
 - Gravity switches to the Barnes–Hut approximation, whose cost grows much more slowly with the number of bodies
-  (#30). A bug that scaled Barnes–Hut accelerations by the mass of the pulled body is fixed right after (#36).
+  (#30): a step with 100,000 bodies becomes 6.7 times faster. A bug that scaled Barnes–Hut accelerations by the
+  mass of the pulled body is fixed right after (#36).
 - The simulation can be paused (#35).
 
 ## October 2026: any time scale, two integrators

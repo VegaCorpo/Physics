@@ -1,0 +1,136 @@
+{
+  "ref": "b2a4058",
+  "api": "engine",
+  "title": "EnTT removed",
+  "change": "The module keeps its own arrays of positions, velocities and masses and no longer depends on EnTT. The gravity loop writes its SIMD instructions explicitly (std::experimental::simd) instead of hoping the compiler finds them.",
+  "commit": "b2a40587eaf453a3e58824f566ce8fce83a63a56",
+  "subject": "refacto: physics build without entt (#24)",
+  "commit_date": "2026-08-16T13:23:58+02:00",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "machine": {
+    "host": "Valiance",
+    "os": "Linux 7.3.8-arch1-1",
+    "cpu": "AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics",
+    "governor": "powersave",
+    "python": "3.14.10",
+    "threads": 16
+  },
+  "measured_at": "2026-12-14T16:46:50+00:00",
+  "plan": {
+    "dt": 7200.0,
+    "seed": 42,
+    "body_counts": [
+      1000,
+      2000,
+      5000,
+      10000,
+      20000,
+      50000,
+      100000
+    ],
+    "frames": {
+      "1000": 30,
+      "2000": 30,
+      "5000": 20,
+      "10000": 10,
+      "20000": 6,
+      "50000": 4,
+      "100000": 3
+    },
+    "warmup": 2,
+    "repeats": 3
+  },
+  "results": [
+    {
+      "bodies": 1000,
+      "update_ms": {
+        "median": 0.13080950000000002,
+        "mean": 0.13079198888888888,
+        "min": 0.107792,
+        "max": 0.186578,
+        "p95": 0.140823,
+        "stdev": 0.012356221166768535,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 2000,
+      "update_ms": {
+        "median": 0.48168049999999996,
+        "mean": 0.4836623666666666,
+        "min": 0.423061,
+        "max": 0.625039,
+        "p95": 0.508752,
+        "stdev": 0.021630939823138115,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 5000,
+      "update_ms": {
+        "median": 2.8627085,
+        "mean": 2.9164363666666664,
+        "min": 2.847304,
+        "max": 4.188162,
+        "p95": 3.032932,
+        "stdev": 0.20583428600729334,
+        "samples": 60
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 10000,
+      "update_ms": {
+        "median": 11.290453,
+        "mean": 11.367728633333334,
+        "min": 11.244367,
+        "max": 12.963742,
+        "p95": 11.48109,
+        "stdev": 0.3022613115717903,
+        "samples": 30
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 20000,
+      "update_ms": {
+        "median": 45.7672405,
+        "mean": 45.97555422222222,
+        "min": 45.41634,
+        "max": 47.459841,
+        "p95": 47.276798,
+        "stdev": 0.6164606613424153,
+        "samples": 18
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 50000,
+      "update_ms": {
+        "median": 298.173043,
+        "mean": 299.0442545833333,
+        "min": 296.370159,
+        "max": 305.659637,
+        "p95": 300.698709,
+        "stdev": 2.516109785418232,
+        "samples": 12
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 100000,
+      "update_ms": {
+        "median": 1221.895863,
+        "mean": 1257.2539587777778,
+        "min": 1201.540953,
+        "max": 1327.334368,
+        "p95": 1327.334368,
+        "stdev": 56.580147678461394,
+        "samples": 9
+      },
+      "non_finite": 0
+    }
+  ]
+}

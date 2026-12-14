@@ -1,0 +1,85 @@
+{
+  "ref": "7fd03e1",
+  "api": "legacy",
+  "title": "No more copies, tuned compiler flags",
+  "change": "Gravity reads the positions where EnTT stores them instead of copying them, and the module is compiled for AVX2 CPUs with -O3.",
+  "max_bodies": 1024,
+  "limit": "this version reads each EnTT column as one block, but EnTT stores components in pages of 1,024: with more bodies it reads past the first page and crashes",
+  "short_limit": "crashes above 1,024",
+  "commit": "7fd03e12de0dcc172cf9c72c4c938a252d07dc1f",
+  "subject": "perf: improove alignment for better optimization (#21)",
+  "commit_date": "2026-03-26T12:50:42+01:00",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "machine": {
+    "host": "Valiance",
+    "os": "Linux 7.3.8-arch1-1",
+    "cpu": "AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics",
+    "governor": "powersave",
+    "python": "3.14.10",
+    "threads": 16
+  },
+  "measured_at": "2026-12-14T16:45:27+00:00",
+  "plan": {
+    "dt": 7200.0,
+    "seed": 42,
+    "body_counts": [
+      1000,
+      2000,
+      5000,
+      10000,
+      20000,
+      50000,
+      100000
+    ],
+    "frames": {
+      "1000": 30,
+      "2000": 30,
+      "5000": 20,
+      "10000": 10,
+      "20000": 6,
+      "50000": 4,
+      "100000": 3
+    },
+    "warmup": 2,
+    "repeats": 3
+  },
+  "results": [
+    {
+      "bodies": 1000,
+      "update_ms": {
+        "median": 0.15496700000000002,
+        "mean": 0.15394911111111112,
+        "min": 0.133291,
+        "max": 0.167305,
+        "p95": 0.162025,
+        "stdev": 0.006767333777369119,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 2000,
+      "skipped": "this version reads each EnTT column as one block, but EnTT stores components in pages of 1,024: with more bodies it reads past the first page and crashes"
+    },
+    {
+      "bodies": 5000,
+      "skipped": "this version reads each EnTT column as one block, but EnTT stores components in pages of 1,024: with more bodies it reads past the first page and crashes"
+    },
+    {
+      "bodies": 10000,
+      "skipped": "this version reads each EnTT column as one block, but EnTT stores components in pages of 1,024: with more bodies it reads past the first page and crashes"
+    },
+    {
+      "bodies": 20000,
+      "skipped": "this version reads each EnTT column as one block, but EnTT stores components in pages of 1,024: with more bodies it reads past the first page and crashes"
+    },
+    {
+      "bodies": 50000,
+      "skipped": "this version reads each EnTT column as one block, but EnTT stores components in pages of 1,024: with more bodies it reads past the first page and crashes"
+    },
+    {
+      "bodies": 100000,
+      "skipped": "this version reads each EnTT column as one block, but EnTT stores components in pages of 1,024: with more bodies it reads past the first page and crashes"
+    }
+  ]
+}

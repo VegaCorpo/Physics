@@ -16,7 +16,7 @@ same build.
 |---|---|---|
 | Integrator | `verlet` (order 2, 1 force evaluation, 7200 s steps), `pefrl` (order 4, 4 evaluations, 28800 s steps) | `--thresholds config/integrators/<name>.json`, or `--integrator <name>` on the runner |
 | Update length `dt` | 7200 s, 86400 s, 31557600 s (1 year) | `"dt"` in a `--benchmark` override, or `--dt` on the runner |
-| Body count | 10, 100, 1000, 10000, 50000 synthetic clusters; `scenes/*.json` | `"body_counts"` / `--bodies`, or `--scene` on the runner |
+| Body count | 1000, 10000, 50000, 100000 synthetic clusters; `scenes/*.json` | `"body_counts"` / `--bodies`, or `--scene` on the runner |
 | Version | any commit or the working tree | `--ref`, `--label` |
 | Build type | `Release` (reference), `Debug` | `--build-type` |
 
@@ -100,6 +100,33 @@ done
 
 Both paths exist after any `physics-qa run`, `test` or `build` on that commit (with a `-dirty` suffix for
 an uncommitted working tree).
+
+### Speed history: the milestones
+
+`config/milestones.json` lists the versions that changed how fast the module runs, from the first complete version
+of March 2026 to today. `milestones` builds each of them, times one 2-hour Verlet step on random clusters of 1,000
+to 100,000 bodies, and stores the result in `results/milestones/<ref>.json`:
+
+```sh
+./physics-qa milestones --chart ../docs/images/speed-history.svg   # measure every milestone, print the table
+./physics-qa milestones --only faa9f8e                              # measure one milestone again
+./physics-qa milestones --no-measure --chart ../docs/images/speed-history.svg   # table and chart only
+```
+
+It prints the Markdown table of [docs/performance.md](../docs/performance.md) and, with `--chart`, draws its chart.
+Measure every milestone in the same session, so that they share the machine state.
+
+Versions older than August 2026 do not implement `common::IPhysicsEngine`: they export a C API
+(`physicsInit`, `physicsUpdate`, ...) that receives an EnTT registry. Milestones marked `"api": "legacy"` are driven
+by `legacy/`, a small runner for that API. Those versions fetched the `main` branch of Common, so the tool builds
+them against the last Common commit made before the version's own commit date (from `--common-repo`, by default
+the `Common` checkout next to this module).
+
+`max_bodies` skips the scenes a version cannot run, and `limit` says why: the first version runs out of memory
+beyond 10,000 bodies, and the version of 2026-03-26 crashes beyond 1,024.
+
+To add a milestone, append it to `config/milestones.json` with its commit, a title and a one-sentence description
+of the change, then run `./physics-qa milestones --only <ref> --chart ../docs/images/speed-history.svg`.
 
 ### History of one integrator
 
