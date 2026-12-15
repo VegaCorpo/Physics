@@ -1,0 +1,87 @@
+{
+  "_comment": "Speed history of the module: the versions that changed how fast it runs, all measured again on the same machine with the same scenes. Every version simulates one 2-hour step per update with velocity Verlet. api 'legacy' drives the March 2026 C API through tests/legacy; 'engine' drives common::IPhysicsEngine through the regular runner. max_bodies skips the larger scenes a version cannot run, with the reason shown in the results.",
+  "benchmark": {
+    "dt": 7200.0,
+    "seed": 42,
+    "body_counts": [
+      1000,
+      2000,
+      5000,
+      10000,
+      20000,
+      50000,
+      100000
+    ],
+    "frames": {
+      "1000": 30,
+      "2000": 30,
+      "5000": 20,
+      "10000": 10,
+      "20000": 6,
+      "50000": 4,
+      "100000": 3
+    },
+    "warmup": 2,
+    "repeats": 3
+  },
+  "summary": {
+    "body_counts": [
+      1000,
+      10000,
+      100000
+    ],
+    "tick_budget_ms": 12.0,
+    "notable_ratio": 1.5
+  },
+  "milestones": [
+    {
+      "ref": "6be8e42",
+      "api": "legacy",
+      "title": "First complete version",
+      "change": "Bodies are EnTT entities. Every pair of bodies is queued as an event, then the queue is processed on one thread.",
+      "max_bodies": 10000,
+      "limit": "the event queue holds one entry per pair of bodies: about 3 GB of memory with 10,000 bodies, 4 times more each time the count doubles",
+      "short_limit": "runs out of memory"
+    },
+    {
+      "ref": "78fe5c0",
+      "api": "legacy",
+      "title": "Parallel and vectorized gravity",
+      "change": "Positions and masses are copied into plain arrays; every CPU core computes the forces of its own share of bodies, in loops the compiler turns into SIMD instructions."
+    },
+    {
+      "ref": "7fd03e1",
+      "api": "legacy",
+      "title": "No more copies, tuned compiler flags",
+      "change": "Gravity reads the positions where EnTT stores them instead of copying them, and the module is compiled for AVX2 CPUs with -O3.",
+      "max_bodies": 1024,
+      "limit": "this version reads each EnTT column as one block, but EnTT stores components in pages of 1,024: with more bodies it reads past the first page and crashes",
+      "short_limit": "crashes above 1,024"
+    },
+    {
+      "ref": "b2a4058",
+      "api": "engine",
+      "title": "EnTT removed",
+      "change": "The module keeps its own arrays of positions, velocities and masses and no longer depends on EnTT. The gravity loop writes its SIMD instructions explicitly (std::experimental::simd) instead of hoping the compiler finds them."
+    },
+    {
+      "ref": "ba6b026",
+      "api": "engine",
+      "title": "Collisions and rotation",
+      "change": "Every step now also builds an octree to detect collisions and advances the spin of every body."
+    },
+    {
+      "ref": "83f9883",
+      "api": "engine",
+      "title": "Barnes–Hut gravity",
+      "change": "Distant groups of bodies act as a single mass, using the octree that collision detection already builds, instead of computing every pair."
+    },
+    {
+      "ref": "faa9f8e",
+      "api": "engine",
+      "integrator": "verlet",
+      "title": "Today (1.0.1)",
+      "change": "Choice of integrator, long updates split into fixed steps, pause, integrators shared with PhysicsRelativity through Common. Gravity and the Verlet step work as in the Barnes–Hut version."
+    }
+  ]
+}

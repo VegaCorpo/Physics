@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 406" width="1000" height="406" role="img"><title>Physics module speed history</title>
+
+<style>
+  .title { font: 600 16px sans-serif; fill: #191919; }
+  .subtitle, .date, .tick, .ratio, .skipped { font: 12px sans-serif; fill: #666666; }
+  .skipped { font-style: italic; }
+  .gain { font-weight: 600; fill: #191919; }
+  .column, .version { font: 600 13px sans-serif; fill: #191919; }
+  .value { font: 13px sans-serif; fill: #191919; }
+  .grid { stroke: #e3e3e3; stroke-width: 1; }
+  .bar { fill: #257de0; }
+  @media (prefers-color-scheme: dark) {
+    .title, .column, .version, .value, .gain { fill: #efefef; }
+    .subtitle, .date, .tick, .ratio, .skipped { fill: #9c9c9c; }
+    .grid { stroke: #3a3a3a; }
+    .bar { fill: #338ced; }
+  }
+</style>
+
+<text class="title" x="16" y="26">Time to compute one step, version after version (lower is better)</text>
+<text class="subtitle" x="16" y="48">Median time of one 2-hour Verlet step on random clusters, log scale. AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics, 16 threads.</text>
+<text class="column" x="290.0" y="76">1,000 bodies</text>
+<text class="column" x="526.0" y="76">10,000 bodies</text>
+<text class="column" x="762.0" y="76">100,000 bodies</text>
+<line class="grid" x1="290.0" x2="290.0" y1="84" y2="372.0"/>
+<text class="tick" x="290.0" y="388.0" text-anchor="middle">0.1 ms</text>
+<line class="grid" x1="317.2" x2="317.2" y1="84" y2="372.0"/>
+<line class="grid" x1="344.4" x2="344.4" y1="84" y2="372.0"/>
+<text class="tick" x="344.4" y="388.0" text-anchor="middle">10 ms</text>
+<line class="grid" x1="371.6" x2="371.6" y1="84" y2="372.0"/>
+<line class="grid" x1="398.8" x2="398.8" y1="84" y2="372.0"/>
+<text class="tick" x="398.8" y="388.0" text-anchor="middle">1 s</text>
+<line class="grid" x1="426.0" x2="426.0" y1="84" y2="372.0"/>
+<line class="grid" x1="526.0" x2="526.0" y1="84" y2="372.0"/>
+<text class="tick" x="526.0" y="388.0" text-anchor="middle">0.1 ms</text>
+<line class="grid" x1="553.2" x2="553.2" y1="84" y2="372.0"/>
+<line class="grid" x1="580.4" x2="580.4" y1="84" y2="372.0"/>
+<text class="tick" x="580.4" y="388.0" text-anchor="middle">10 ms</text>
+<line class="grid" x1="607.6" x2="607.6" y1="84" y2="372.0"/>
+<line class="grid" x1="634.8" x2="634.8" y1="84" y2="372.0"/>
+<text class="tick" x="634.8" y="388.0" text-anchor="middle">1 s</text>
+<line class="grid" x1="662.0" x2="662.0" y1="84" y2="372.0"/>
+<line class="grid" x1="762.0" x2="762.0" y1="84" y2="372.0"/>
+<text class="tick" x="762.0" y="388.0" text-anchor="middle">0.1 ms</text>
+<line class="grid" x1="789.2" x2="789.2" y1="84" y2="372.0"/>
+<line class="grid" x1="816.4" x2="816.4" y1="84" y2="372.0"/>
+<text class="tick" x="816.4" y="388.0" text-anchor="middle">10 ms</text>
+<line class="grid" x1="843.6" x2="843.6" y1="84" y2="372.0"/>
+<line class="grid" x1="870.8" x2="870.8" y1="84" y2="372.0"/>
+<text class="tick" x="870.8" y="388.0" text-anchor="middle">1 s</text>
+<line class="grid" x1="898.0" x2="898.0" y1="84" y2="372.0"/>
+<text class="version" x="16" y="103.0">First complete version</text>
+<text class="date" x="16" y="119.0">2026-03-17 · 6be8e42</text>
+<path class="bar" d="M290.0 92.0 H339.2 Q343.2 92.0 343.2 96.0 V102.0 Q343.2 106.0 339.2 106.0 H290.0 Z"><title>First complete version, 1,000 bodies: 9.02 ms</title></path>
+<text class="value" x="349.2" y="103.0">9.02 ms</text>
+<text class="ratio" x="349.2" y="118.0"></text>
+<path class="bar" d="M526.0 92.0 H629.4 Q633.4 92.0 633.4 96.0 V102.0 Q633.4 106.0 629.4 106.0 H526.0 Z"><title>First complete version, 10,000 bodies: 885 ms</title></path>
+<text class="value" x="639.4" y="103.0">885 ms</text>
+<text class="ratio" x="639.4" y="118.0"></text>
+<text class="skipped" x="762.0" y="104.0">runs out of memory</text>
+<text class="version" x="16" y="143.0">Parallel and vectorized gravity</text>
+<text class="date" x="16" y="159.0">2026-03-19 · 78fe5c0</text>
+<path class="bar" d="M290.0 132.0 H299.6 Q303.6 132.0 303.6 136.0 V142.0 Q303.6 146.0 299.6 146.0 H290.0 Z"><title>Parallel and vectorized gravity, 1,000 bodies: 0.315 ms</title></path>
+<text class="value" x="309.6" y="143.0">0.315 ms</text>
+<text class="ratio gain" x="309.6" y="158.0">×29 faster</text>
+<path class="bar" d="M526.0 132.0 H588.5 Q592.5 132.0 592.5 136.0 V142.0 Q592.5 146.0 588.5 146.0 H526.0 Z"><title>Parallel and vectorized gravity, 10,000 bodies: 27.9 ms</title></path>
+<text class="value" x="598.5" y="143.0">27.9 ms</text>
+<text class="ratio gain" x="598.5" y="158.0">×32 faster</text>
+<path class="bar" d="M762.0 132.0 H879.6 Q883.6 132.0 883.6 136.0 V142.0 Q883.6 146.0 879.6 146.0 H762.0 Z"><title>Parallel and vectorized gravity, 100,000 bodies: 2.95 s</title></path>
+<text class="value" x="889.6" y="143.0">2.95 s</text>
+<text class="ratio" x="889.6" y="158.0"></text>
+<text class="version" x="16" y="183.0">No more copies, tuned compiler flags</text>
+<text class="date" x="16" y="199.0">2026-03-26 · 7fd03e1</text>
+<path class="bar" d="M290.0 172.0 H291.2 Q295.2 172.0 295.2 176.0 V182.0 Q295.2 186.0 291.2 186.0 H290.0 Z"><title>No more copies, tuned compiler flags, 1,000 bodies: 0.155 ms</title></path>
+<text class="value" x="301.2" y="183.0">0.155 ms</text>
+<text class="ratio gain" x="301.2" y="198.0">×2 faster</text>
+<text class="skipped" x="526.0" y="184.0">crashes above 1,024</text>
+<text class="skipped" x="762.0" y="184.0">crashes above 1,024</text>
+<text class="version" x="16" y="223.0">EnTT removed</text>
+<text class="date" x="16" y="239.0">2026-08-16 · b2a4058</text>
+<path class="bar" d="M290.0 212.0 H290.0 Q294.0 212.0 294.0 216.0 V222.0 Q294.0 226.0 290.0 226.0 H290.0 Z"><title>EnTT removed, 1,000 bodies: 0.131 ms</title></path>
+<text class="value" x="299.2" y="223.0">0.131 ms</text>
+<text class="ratio" x="299.2" y="238.0">about the same</text>
+<path class="bar" d="M526.0 212.0 H577.8 Q581.8 212.0 581.8 216.0 V222.0 Q581.8 226.0 577.8 226.0 H526.0 Z"><title>EnTT removed, 10,000 bodies: 11.3 ms</title></path>
+<text class="value" x="587.8" y="223.0">11.3 ms</text>
+<text class="ratio gain" x="587.8" y="238.0">×2.5 faster</text>
+<path class="bar" d="M762.0 212.0 H869.2 Q873.2 212.0 873.2 216.0 V222.0 Q873.2 226.0 869.2 226.0 H762.0 Z"><title>EnTT removed, 100,000 bodies: 1.22 s</title></path>
+<text class="value" x="879.2" y="223.0">1.22 s</text>
+<text class="ratio gain" x="879.2" y="238.0">×2.4 faster</text>
+<text class="version" x="16" y="263.0">Collisions and rotation</text>
+<text class="date" x="16" y="279.0">2026-10-05 · ba6b026</text>
+<path class="bar" d="M290.0 252.0 H294.8 Q298.8 252.0 298.8 256.0 V262.0 Q298.8 266.0 294.8 266.0 H290.0 Z"><title>Collisions and rotation, 1,000 bodies: 0.21 ms</title></path>
+<text class="value" x="304.8" y="263.0">0.21 ms</text>
+<text class="ratio" x="304.8" y="278.0">×1.6 slower</text>
+<path class="bar" d="M526.0 252.0 H578.9 Q582.9 252.0 582.9 256.0 V262.0 Q582.9 266.0 578.9 266.0 H526.0 Z"><title>Collisions and rotation, 10,000 bodies: 12.3 ms</title></path>
+<text class="value" x="588.9" y="263.0">12.3 ms</text>
+<text class="ratio" x="588.9" y="278.0">about the same</text>
+<path class="bar" d="M762.0 252.0 H870.1 Q874.1 252.0 874.1 256.0 V262.0 Q874.1 266.0 870.1 266.0 H762.0 Z"><title>Collisions and rotation, 100,000 bodies: 1.32 s</title></path>
+<text class="value" x="880.1" y="263.0">1.32 s</text>
+<text class="ratio" x="880.1" y="278.0">about the same</text>
+<text class="version" x="16" y="303.0">Barnes–Hut gravity</text>
+<text class="date" x="16" y="319.0">2026-10-07 · 83f9883</text>
+<path class="bar" d="M290.0 292.0 H306.3 Q310.3 292.0 310.3 296.0 V302.0 Q310.3 306.0 306.3 306.0 H290.0 Z"><title>Barnes–Hut gravity, 1,000 bodies: 0.556 ms</title></path>
+<text class="value" x="316.3" y="303.0">0.556 ms</text>
+<text class="ratio" x="316.3" y="318.0">×2.6 slower</text>
+<path class="bar" d="M526.0 292.0 H578.0 Q582.0 292.0 582.0 296.0 V302.0 Q582.0 306.0 578.0 306.0 H526.0 Z"><title>Barnes–Hut gravity, 10,000 bodies: 11.5 ms</title></path>
+<text class="value" x="588.0" y="303.0">11.5 ms</text>
+<text class="ratio" x="588.0" y="318.0">about the same</text>
+<path class="bar" d="M762.0 292.0 H847.7 Q851.7 292.0 851.7 296.0 V302.0 Q851.7 306.0 847.7 306.0 H762.0 Z"><title>Barnes–Hut gravity, 100,000 bodies: 198 ms</title></path>
+<text class="value" x="857.7" y="303.0">198 ms</text>
+<text class="ratio gain" x="857.7" y="318.0">×6.7 faster</text>
+<text class="version" x="16" y="343.0">Today (1.0.1)</text>
+<text class="date" x="16" y="359.0">2026-12-15 · faa9f8e</text>
+<path class="bar" d="M290.0 332.0 H306.1 Q310.1 332.0 310.1 336.0 V342.0 Q310.1 346.0 306.1 346.0 H290.0 Z"><title>Today (1.0.1), 1,000 bodies: 0.547 ms</title></path>
+<text class="value" x="316.1" y="343.0">0.547 ms</text>
+<text class="ratio" x="316.1" y="358.0">about the same</text>
+<path class="bar" d="M526.0 332.0 H577.0 Q581.0 332.0 581.0 336.0 V342.0 Q581.0 346.0 577.0 346.0 H526.0 Z"><title>Today (1.0.1), 10,000 bodies: 10.6 ms</title></path>
+<text class="value" x="587.0" y="343.0">10.6 ms</text>
+<text class="ratio" x="587.0" y="358.0">about the same</text>
+<path class="bar" d="M762.0 332.0 H847.5 Q851.5 332.0 851.5 336.0 V342.0 Q851.5 346.0 847.5 346.0 H762.0 Z"><title>Today (1.0.1), 100,000 bodies: 196 ms</title></path>
+<text class="value" x="857.5" y="343.0">196 ms</text>
+<text class="ratio" x="857.5" y="358.0">about the same</text>
+</svg>

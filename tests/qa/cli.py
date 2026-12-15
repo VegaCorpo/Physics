@@ -8,7 +8,20 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, bench, build, checks, config, overlaps, report, results, suite, unit
+from . import (
+    __version__,
+    bench,
+    build,
+    checks,
+    config,
+    milestone_report,
+    milestones,
+    overlaps,
+    report,
+    results,
+    suite,
+    unit,
+)
 from .paths import DEFAULT_REPO, RESULTS_DIR, WORK_DIR
 from .runner import Runner
 
@@ -156,11 +169,32 @@ def cmd_overlaps(args) -> int:
     return 0
 
 
+def _selected_milestones(plan: dict, refs: list[str] | None) -> list[dict]:
+    if not refs:
+        return plan["milestones"]
+    return [milestone for milestone in plan["milestones"] if milestone["ref"] in refs]
+
+
+def cmd_milestones(args) -> int:
+    plan = milestones.load_plan(args.plan)
+    toolchain = milestones.Toolchain(args.repo.resolve(), args.common_repo.resolve(), args.jobs)
+    for milestone in [] if args.no_measure else _selected_milestones(plan, args.only):
+        print(f"[saved] {milestones.measure(toolchain, milestone, plan['benchmark'])}")
+    measured = milestones.load_measured(plan)
+    print(milestone_report.markdown_table(measured, plan))
+    if args.chart:
+        args.chart.parent.mkdir(parents=True, exist_ok=True)
+        args.chart.write_text(milestone_report.svg_chart(measured, plan), encoding="utf-8")
+        print(f"[chart] {args.chart}")
+    return 0
+
+
 def cmd_clean(args) -> int:
     for path in WORK_DIR.glob("*/src"):
         os.system(f"git -C '{args.repo}' worktree remove --force '{path}' >/dev/null 2>&1")
     shutil.rmtree(WORK_DIR, ignore_errors=True)
     os.system(f"git -C '{args.repo}' worktree prune")
+    os.system(f"git -C '{args.common_repo}' worktree prune")
     print(f"[clean] removed {WORK_DIR}")
     return 0
 
@@ -242,8 +276,21 @@ def main(argv: list[str] | None = None) -> int:
     p_list = sub.add_parser("list", help="list stored results")
     p_list.set_defaults(func=cmd_list)
 
+    p_ms = sub.add_parser("milestones", help="measure the versions that changed the speed (config/milestones.json)")
+    p_ms.add_argument("--repo", type=Path, default=DEFAULT_REPO)
+    p_ms.add_argument("--common-repo", type=Path, default=DEFAULT_REPO.parent / "Common",
+                      help="Common checkout used to find the Common version of the March 2026 milestones")
+    p_ms.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    p_ms.add_argument("--plan", type=Path, default=milestones.PLAN_PATH)
+    p_ms.add_argument("--only", nargs="*", help="measure only these milestone refs")
+    p_ms.add_argument("--no-measure", action="store_true", help="only print the table and draw the chart")
+    p_ms.add_argument("--chart", type=Path, default=None, help="write the SVG chart here")
+    p_ms.set_defaults(func=cmd_milestones)
+
     p_clean = sub.add_parser("clean", help="remove worktrees and build directories under tests/.work")
     p_clean.add_argument("--repo", type=Path, default=DEFAULT_REPO)
+    p_clean.add_argument("--common-repo", type=Path, default=DEFAULT_REPO.parent / "Common",
+                         help="Common checkout whose worktrees the milestones command created")
     p_clean.set_defaults(func=cmd_clean)
 
     args = parser.parse_args(argv)

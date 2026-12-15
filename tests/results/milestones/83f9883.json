@@ -1,0 +1,136 @@
+{
+  "ref": "83f9883",
+  "api": "engine",
+  "title": "Barnes–Hut gravity",
+  "change": "Distant groups of bodies act as a single mass, using the octree that collision detection already builds, instead of computing every pair.",
+  "commit": "83f9883de5f1bb66303f1bbf0230af5e1e9546ca",
+  "subject": "fix: remove target mass from barnes hut (#36)",
+  "commit_date": "2026-10-07T22:58:52+08:00",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "machine": {
+    "host": "Valiance",
+    "os": "Linux 7.3.8-arch1-1",
+    "cpu": "AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics",
+    "governor": "powersave",
+    "python": "3.14.10",
+    "threads": 16
+  },
+  "measured_at": "2026-12-14T16:48:06+00:00",
+  "plan": {
+    "dt": 7200.0,
+    "seed": 42,
+    "body_counts": [
+      1000,
+      2000,
+      5000,
+      10000,
+      20000,
+      50000,
+      100000
+    ],
+    "frames": {
+      "1000": 30,
+      "2000": 30,
+      "5000": 20,
+      "10000": 10,
+      "20000": 6,
+      "50000": 4,
+      "100000": 3
+    },
+    "warmup": 2,
+    "repeats": 3
+  },
+  "results": [
+    {
+      "bodies": 1000,
+      "update_ms": {
+        "median": 0.556437,
+        "mean": 0.5659062,
+        "min": 0.456665,
+        "max": 0.900155,
+        "p95": 0.650899,
+        "stdev": 0.05283719771066172,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 2000,
+      "update_ms": {
+        "median": 1.6658135,
+        "mean": 1.718456377777778,
+        "min": 1.610875,
+        "max": 2.807515,
+        "p95": 2.12107,
+        "stdev": 0.18664456098493007,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 5000,
+      "update_ms": {
+        "median": 5.2254505,
+        "mean": 5.46761925,
+        "min": 4.763186,
+        "max": 6.989043,
+        "p95": 6.361288,
+        "stdev": 0.5347731521574552,
+        "samples": 60
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 10000,
+      "update_ms": {
+        "median": 11.4635175,
+        "mean": 11.643057166666667,
+        "min": 11.059973,
+        "max": 12.945261,
+        "p95": 12.856445,
+        "stdev": 0.5011200652451857,
+        "samples": 30
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 20000,
+      "update_ms": {
+        "median": 36.1903325,
+        "mean": 35.398648,
+        "min": 32.383026,
+        "max": 37.730456,
+        "p95": 37.593319,
+        "stdev": 1.8922474870217156,
+        "samples": 18
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 50000,
+      "update_ms": {
+        "median": 82.65271200000001,
+        "mean": 87.67338933333333,
+        "min": 80.00481,
+        "max": 103.280607,
+        "p95": 101.020456,
+        "stdev": 8.883191701880659,
+        "samples": 12
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 100000,
+      "update_ms": {
+        "median": 197.981384,
+        "mean": 201.22336222222222,
+        "min": 194.192321,
+        "max": 211.844385,
+        "p95": 211.844385,
+        "stdev": 6.3499754173732486,
+        "samples": 9
+      },
+      "non_finite": 0
+    }
+  ]
+}

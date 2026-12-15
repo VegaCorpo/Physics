@@ -1,0 +1,137 @@
+{
+  "ref": "faa9f8e",
+  "api": "engine",
+  "integrator": "verlet",
+  "title": "Today (1.0.1)",
+  "change": "Choice of integrator, long updates split into fixed steps, pause, integrators shared with PhysicsRelativity through Common. Gravity and the Verlet step work as in the Barnes–Hut version.",
+  "commit": "faa9f8eb8947ea902800f6187ce09b9f41f185f1",
+  "subject": "chore: change version",
+  "commit_date": "2026-12-15T00:22:18+08:00",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "machine": {
+    "host": "Valiance",
+    "os": "Linux 7.3.8-arch1-1",
+    "cpu": "AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics",
+    "governor": "powersave",
+    "python": "3.14.10",
+    "threads": 16
+  },
+  "measured_at": "2026-12-14T16:48:31+00:00",
+  "plan": {
+    "dt": 7200.0,
+    "seed": 42,
+    "body_counts": [
+      1000,
+      2000,
+      5000,
+      10000,
+      20000,
+      50000,
+      100000
+    ],
+    "frames": {
+      "1000": 30,
+      "2000": 30,
+      "5000": 20,
+      "10000": 10,
+      "20000": 6,
+      "50000": 4,
+      "100000": 3
+    },
+    "warmup": 2,
+    "repeats": 3
+  },
+  "results": [
+    {
+      "bodies": 1000,
+      "update_ms": {
+        "median": 0.5466485,
+        "mean": 0.5456394555555556,
+        "min": 0.443149,
+        "max": 0.57666,
+        "p95": 0.564797,
+        "stdev": 0.01861594622966564,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 2000,
+      "update_ms": {
+        "median": 1.6207289999999999,
+        "mean": 1.6217870555555556,
+        "min": 1.566272,
+        "max": 1.736632,
+        "p95": 1.655279,
+        "stdev": 0.026283286824884275,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 5000,
+      "update_ms": {
+        "median": 5.08465,
+        "mean": 5.126214516666667,
+        "min": 4.811368,
+        "max": 6.783039,
+        "p95": 6.064855,
+        "stdev": 0.3848512692877813,
+        "samples": 60
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 10000,
+      "update_ms": {
+        "median": 10.5528275,
+        "mean": 10.663257233333333,
+        "min": 10.40461,
+        "max": 12.069227,
+        "p95": 11.703913,
+        "stdev": 0.3949895920904484,
+        "samples": 30
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 20000,
+      "update_ms": {
+        "median": 30.490802000000002,
+        "mean": 30.62523416666667,
+        "min": 30.176488,
+        "max": 31.607217,
+        "p95": 31.320972,
+        "stdev": 0.35585335900827486,
+        "samples": 18
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 50000,
+      "update_ms": {
+        "median": 81.895643,
+        "mean": 81.99014641666666,
+        "min": 79.674024,
+        "max": 85.330284,
+        "p95": 85.308302,
+        "stdev": 1.7979729190171114,
+        "samples": 12
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 100000,
+      "update_ms": {
+        "median": 195.745154,
+        "mean": 195.95764266666666,
+        "min": 192.958783,
+        "max": 200.379003,
+        "p95": 200.379003,
+        "stdev": 2.14342491815827,
+        "samples": 9
+      },
+      "non_finite": 0
+    }
+  ]
+}

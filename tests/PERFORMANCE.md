@@ -16,7 +16,7 @@ same build.
 |---|---|---|
 | Integrator | `verlet` (order 2, 1 force evaluation, 7200 s steps), `pefrl` (order 4, 4 evaluations, 28800 s steps) | `--thresholds config/integrators/<name>.json`, or `--integrator <name>` on the runner |
 | Update length `dt` | 7200 s, 86400 s, 31557600 s (1 year) | `"dt"` in a `--benchmark` override, or `--dt` on the runner |
-| Body count | 10, 100, 1000, 10000, 50000 synthetic clusters; `scenes/*.json` | `"body_counts"` / `--bodies`, or `--scene` on the runner |
+| Body count | 1000, 10000, 50000, 100000 synthetic clusters; `scenes/*.json` | `"body_counts"` / `--bodies`, or `--scene` on the runner |
 | Version | any commit or the working tree | `--ref`, `--label` |
 | Build type | `Release` (reference), `Debug` | `--build-type` |
 
@@ -56,8 +56,6 @@ When the requested time scale exceeds the real-time speed, Core runs at the real
 3. Run each integrator under its own label, `<commit>-<integrator>`, so the two result sets do not
    overwrite each other in `results/<label>/<BuildType>/`.
 4. Commit the result sets with the change they measure, so `report` can chart the history.
-5. Until the Common version declaring `IPhysicsEngine::stepDuration()` is tagged and pinned, add
-   `--local-common ../../Common` to every `physics-qa` command that builds the module.
 
 ## Commands
 
@@ -103,6 +101,33 @@ done
 Both paths exist after any `physics-qa run`, `test` or `build` on that commit (with a `-dirty` suffix for
 an uncommitted working tree).
 
+### Speed history: the milestones
+
+`config/milestones.json` lists the versions that changed how fast the module runs, from the first complete version
+of March 2026 to today. `milestones` builds each of them, times one 2-hour Verlet step on random clusters of 1,000
+to 100,000 bodies, and stores the result in `results/milestones/<ref>.json`:
+
+```sh
+./physics-qa milestones --chart ../docs/images/speed-history.svg   # measure every milestone, print the table
+./physics-qa milestones --only faa9f8e                              # measure one milestone again
+./physics-qa milestones --no-measure --chart ../docs/images/speed-history.svg   # table and chart only
+```
+
+It prints the Markdown table of [docs/performance.md](../docs/performance.md) and, with `--chart`, draws its chart.
+Measure every milestone in the same session, so that they share the machine state.
+
+Versions older than August 2026 do not implement `common::IPhysicsEngine`: they export a C API
+(`physicsInit`, `physicsUpdate`, ...) that receives an EnTT registry. Milestones marked `"api": "legacy"` are driven
+by `legacy/`, a small runner for that API. Those versions fetched the `main` branch of Common, so the tool builds
+them against the last Common commit made before the version's own commit date (from `--common-repo`, by default
+the `Common` checkout next to this module).
+
+`max_bodies` skips the scenes a version cannot run, and `limit` says why: the first version runs out of memory
+beyond 10,000 bodies, and the version of 2026-03-26 crashes beyond 1,024.
+
+To add a milestone, append it to `config/milestones.json` with its commit, a title and a one-sentence description
+of the change, then run `./physics-qa milestones --only <ref> --chart ../docs/images/speed-history.svg`.
+
 ### History of one integrator
 
 ```sh
@@ -110,48 +135,6 @@ an uncommitted working tree).
 ./physics-qa report --out history.html
 ```
 
-## Baseline
+## Results
 
-Measured on 2026-10-22 on top of commit `cbcdd30`, AMD Ryzen 7 PRO 8840HS (16 threads), GCC 16.2.1,
-Release, Barnes–Hut gravity. "Before" is `cbcdd30` (every integrator limited to 7200 s sub-steps),
-"after" adds the per-integrator step. The governor was `powersave`: absolute timings are pessimistic and
-noisy, ratios are reliable. Below 0.05 ms the timings are dominated by scheduling noise.
-
-### Cost: median `update_ms`
-
-| Scene | Bodies | `dt` | Verlet | PEFRL before | PEFRL after |
-|---|---:|---|---:|---:|---:|
-| `solar_systems.json` | 10 | 2 h | 0.003 | 0.008 | 0.008 |
-| `solar_systems.json` | 10 | 1 day | 0.060 | 0.105 | 0.029 |
-| `solar_systems.json` | 10 | 1 year | 11.1 | 45.2 | 11.4 |
-| `benchmark_1000.json` | 1000 | 2 h | 0.575 | 2.00 | 2.05 |
-| `benchmark_1000.json` | 1000 | 1 day | 5.80 | 23.9 | 6.20 |
-| `benchmark_1000.json` | 1000 | 1 year | 3618 | 16570 | 3742 |
-| `benchmark_10000.json` | 10000 | 2 h | 12.5 | 44.0 | 42.4 |
-| `benchmark_10000.json` | 10000 | 1 day | 164 | 729 | 171 |
-
-An update of 2 h stays a single PEFRL step of 2 h, hence the unchanged cost on that line.
-
-### Real-time speed with Core's 12 ms budget
-
-| Bodies | Verlet | PEFRL |
-|---:|---|---|
-| 10 | ≈ 67 years/s | ≈ 66 years/s |
-| 1000 | ≈ 73 days/s | ≈ 62 days/s |
-| 10000 | ≈ 5.2 days/s | ≈ 5.8 days/s, one 57 ms step per tick |
-
-With 10000 bodies a single PEFRL step exceeds the tick: the module then publishes about 17 times per
-second and the renderer's interpolation keeps the motion smooth.
-
-### Accuracy: same build
-
-| Check | What is measured | Verlet | PEFRL before | PEFRL after |
-|---|---|---:|---:|---:|
-| `kepler_eccentric` | position error, e = 0.6 orbit, 2 h updates | 2.8e-4 | 3.4e-10 | 3.4e-10 |
-| `planetary_reference` | position error against RK4, N-body, 2 h updates | 7.8e-6 | 2.4e-11 | 2.4e-11 |
-| `timestep_ui_scales` | position error over 10 years, `dt` from 1 h to 10 years | 4.4e-5 | 5.6e-12 | 1.2e-9 |
-| `timestep_satellite` | Moon position error after 20 updates of 1 year | 2.2e-1 | 4.3e-6 | 1.1e-3 |
-| `energy_bounded` | energy error growth over 10 orbits | 1.00 | 0.79 | 0.79 |
-
-For the same cost per simulated second, PEFRL with 28800 s steps remains about 200 times more accurate
-than Verlet on the Moon and keeps the energy error bounded.
+Measured results, version after version, are collected in [docs/performance.md](../docs/performance.md).

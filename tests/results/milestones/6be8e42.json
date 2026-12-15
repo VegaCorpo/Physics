@@ -1,0 +1,112 @@
+{
+  "ref": "6be8e42",
+  "api": "legacy",
+  "title": "First complete version",
+  "change": "Bodies are EnTT entities. Every pair of bodies is queued as an event, then the queue is processed on one thread.",
+  "max_bodies": 10000,
+  "limit": "the event queue holds one entry per pair of bodies: about 3 GB of memory with 10,000 bodies, 4 times more each time the count doubles",
+  "short_limit": "runs out of memory",
+  "commit": "6be8e42b6869a5077cb571ab1afcbb4722741aca",
+  "subject": "feat!: use cpp23 instead of cpp (#18)",
+  "commit_date": "2026-03-17T13:38:15+01:00",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "machine": {
+    "host": "Valiance",
+    "os": "Linux 7.3.8-arch1-1",
+    "cpu": "AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics",
+    "governor": "powersave",
+    "python": "3.14.10",
+    "threads": 16
+  },
+  "measured_at": "2026-12-14T16:43:59+00:00",
+  "plan": {
+    "dt": 7200.0,
+    "seed": 42,
+    "body_counts": [
+      1000,
+      2000,
+      5000,
+      10000,
+      20000,
+      50000,
+      100000
+    ],
+    "frames": {
+      "1000": 30,
+      "2000": 30,
+      "5000": 20,
+      "10000": 10,
+      "20000": 6,
+      "50000": 4,
+      "100000": 3
+    },
+    "warmup": 2,
+    "repeats": 3
+  },
+  "results": [
+    {
+      "bodies": 1000,
+      "update_ms": {
+        "median": 9.015027,
+        "mean": 9.063534022222223,
+        "min": 8.7378,
+        "max": 10.020856,
+        "p95": 9.506817,
+        "stdev": 0.22328673856411518,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 2000,
+      "update_ms": {
+        "median": 35.965549499999995,
+        "mean": 35.93987158888889,
+        "min": 33.840749,
+        "max": 38.871229,
+        "p95": 38.594128,
+        "stdev": 1.4060897220684894,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 5000,
+      "update_ms": {
+        "median": 222.49915650000003,
+        "mean": 222.8408356666667,
+        "min": 211.174451,
+        "max": 238.323162,
+        "p95": 233.156335,
+        "stdev": 7.518316869544027,
+        "samples": 60
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 10000,
+      "update_ms": {
+        "median": 885.1952765,
+        "mean": 889.2402288666667,
+        "min": 844.634215,
+        "max": 952.2308,
+        "p95": 940.520393,
+        "stdev": 24.99714942621817,
+        "samples": 30
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 20000,
+      "skipped": "the event queue holds one entry per pair of bodies: about 3 GB of memory with 10,000 bodies, 4 times more each time the count doubles"
+    },
+    {
+      "bodies": 50000,
+      "skipped": "the event queue holds one entry per pair of bodies: about 3 GB of memory with 10,000 bodies, 4 times more each time the count doubles"
+    },
+    {
+      "bodies": 100000,
+      "skipped": "the event queue holds one entry per pair of bodies: about 3 GB of memory with 10,000 bodies, 4 times more each time the count doubles"
+    }
+  ]
+}

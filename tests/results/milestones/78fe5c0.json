@@ -1,0 +1,136 @@
+{
+  "ref": "78fe5c0",
+  "api": "legacy",
+  "title": "Parallel and vectorized gravity",
+  "change": "Positions and masses are copied into plain arrays; every CPU core computes the forces of its own share of bodies, in loops the compiler turns into SIMD instructions.",
+  "commit": "78fe5c079a9b83ac2f5753dc6688ca4bee34a018",
+  "subject": "opti: vectorize code for SIMD optimization (#20)",
+  "commit_date": "2026-03-19T14:51:17+01:00",
+  "compiler": "c++ (GCC) 16.2.1 20260810",
+  "machine": {
+    "host": "Valiance",
+    "os": "Linux 7.3.8-arch1-1",
+    "cpu": "AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics",
+    "governor": "powersave",
+    "python": "3.14.10",
+    "threads": 16
+  },
+  "measured_at": "2026-12-14T16:45:21+00:00",
+  "plan": {
+    "dt": 7200.0,
+    "seed": 42,
+    "body_counts": [
+      1000,
+      2000,
+      5000,
+      10000,
+      20000,
+      50000,
+      100000
+    ],
+    "frames": {
+      "1000": 30,
+      "2000": 30,
+      "5000": 20,
+      "10000": 10,
+      "20000": 6,
+      "50000": 4,
+      "100000": 3
+    },
+    "warmup": 2,
+    "repeats": 3
+  },
+  "results": [
+    {
+      "bodies": 1000,
+      "update_ms": {
+        "median": 0.315388,
+        "mean": 0.3147676222222222,
+        "min": 0.276781,
+        "max": 0.328549,
+        "p95": 0.325934,
+        "stdev": 0.009117260215386076,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 2000,
+      "update_ms": {
+        "median": 1.1386785,
+        "mean": 1.140505511111111,
+        "min": 1.045739,
+        "max": 1.210629,
+        "p95": 1.159132,
+        "stdev": 0.015422187487328794,
+        "samples": 90
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 5000,
+      "update_ms": {
+        "median": 6.814745,
+        "mean": 7.019611800000001,
+        "min": 6.689995,
+        "max": 9.398254,
+        "p95": 8.2858,
+        "stdev": 0.5393518030034385,
+        "samples": 60
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 10000,
+      "update_ms": {
+        "median": 27.939410000000002,
+        "mean": 27.76960873333333,
+        "min": 26.259397,
+        "max": 31.0413,
+        "p95": 30.468361,
+        "stdev": 1.2858588900233683,
+        "samples": 30
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 20000,
+      "update_ms": {
+        "median": 105.412634,
+        "mean": 105.72351477777778,
+        "min": 104.484306,
+        "max": 108.532157,
+        "p95": 107.606855,
+        "stdev": 1.0926256998167576,
+        "samples": 18
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 50000,
+      "update_ms": {
+        "median": 715.264947,
+        "mean": 701.0174091666667,
+        "min": 662.88303,
+        "max": 730.357763,
+        "p95": 729.014353,
+        "stdev": 26.881914356197598,
+        "samples": 12
+      },
+      "non_finite": 0
+    },
+    {
+      "bodies": 100000,
+      "update_ms": {
+        "median": 2954.491348,
+        "mean": 2940.4903916666667,
+        "min": 2884.879181,
+        "max": 2988.689639,
+        "p95": 2988.689639,
+        "stdev": 41.56487331142014,
+        "samples": 9
+      },
+      "non_finite": 0
+    }
+  ]
+}
